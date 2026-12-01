@@ -42,6 +42,7 @@ type SortOption =
 type MyStashProps = {
   onBack: () => void
   onAddSupply: () => void
+  onEditSupply: (entryId: string) => void
 }
 
 const viewLabels: Record<StashView, string> = {
@@ -66,7 +67,7 @@ function titleCase(value: string) {
     .join(' ')
 }
 
-function MyStash({ onBack, onAddSupply }: MyStashProps) {
+function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
   const [entries, setEntries] = useState<StashEntry[]>([])
   const [fibers, setFibers] = useState<EntryFiber[]>([])
   const [search, setSearch] = useState('')
@@ -80,6 +81,9 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
   const [storageFilter, setStorageFilter] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const [entryToDelete, setEntryToDelete] = useState<StashEntry | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -136,6 +140,23 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
     }
   }, [])
 
+  useEffect(() => {
+    if (!entryToDelete) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !isDeleting) {
+        setEntryToDelete(null)
+        setDeleteError('')
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [entryToDelete, isDeleting])
+
   const fibersByEntry = useMemo(() => {
     const grouped = new Map<string, EntryFiber[]>()
 
@@ -150,18 +171,23 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
 
   const categories = useMemo(
     () =>
-      [...new Set(entries.map((entry) => entry.category).filter(Boolean))].sort(),
+      [
+        ...new Set(entries.map((entry) => entry.category).filter(Boolean)),
+      ].sort(),
     [entries],
   )
 
   const colors = useMemo(
-    () => [...new Set(entries.map((entry) => entry.color).filter(Boolean))].sort(),
+    () =>
+      [...new Set(entries.map((entry) => entry.color).filter(Boolean))].sort(),
     [entries],
   )
 
   const fiberNames = useMemo(
     () =>
-      [...new Set(fibers.map((fiber) => fiber.fiber_name).filter(Boolean))].sort(),
+      [
+        ...new Set(fibers.map((fiber) => fiber.fiber_name).filter(Boolean)),
+      ].sort(),
     [fibers],
   )
 
@@ -213,7 +239,9 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
           ...entryFibers.map((fiber) => fiber.fiber_name),
         ]
           .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(normalizedSearch))
+          .some((value) =>
+            String(value).toLowerCase().includes(normalizedSearch),
+          )
 
       const matchesCategory =
         !categoryFilter || entry.category === categoryFilter
@@ -221,7 +249,8 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
       const matchesFiber =
         !fiberFilter ||
         entryFibers.some(
-          (fiber) => fiber.fiber_name.toLowerCase() === fiberFilter.toLowerCase(),
+          (fiber) =>
+            fiber.fiber_name.toLowerCase() === fiberFilter.toLowerCase(),
         )
 
       const entryWeight = entry.weight_size
@@ -246,8 +275,7 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
       switch (sort) {
         case 'oldest_added':
           return (
-            new Date(a.created_at).getTime() -
-            new Date(b.created_at).getTime()
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
           )
         case 'product_name':
           return a.product_name.localeCompare(b.product_name)
@@ -260,8 +288,7 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
         case 'recently_added':
         default:
           return (
-            new Date(b.created_at).getTime() -
-            new Date(a.created_at).getTime()
+            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
           )
       }
     })
@@ -279,10 +306,10 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
 
   const hasActiveFilters = Boolean(
     categoryFilter ||
-      colorFilter ||
-      fiberFilter ||
-      weightFilter ||
-      storageFilter,
+    colorFilter ||
+    fiberFilter ||
+    weightFilter ||
+    storageFilter,
   )
 
   function clearFilters() {
@@ -336,6 +363,97 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
     return details
   }
 
+  function openDeleteConfirmation(entry: StashEntry) {
+    setDeleteError('')
+    setEntryToDelete(entry)
+  }
+
+  function closeDeleteConfirmation() {
+    if (isDeleting) return
+
+    setEntryToDelete(null)
+    setDeleteError('')
+  }
+
+  async function confirmDelete() {
+    if (!entryToDelete || isDeleting) return
+
+    setIsDeleting(true)
+    setDeleteError('')
+
+    try {
+      const { error } = await supabase
+        .from('stash_entries')
+        .delete()
+        .eq('id', entryToDelete.id)
+        .select('id')
+        .single()
+
+      if (error) throw error
+
+      const deletedId = entryToDelete.id
+
+      setEntries((current) => current.filter((entry) => entry.id !== deletedId))
+      setFibers((current) =>
+        current.filter((fiber) => fiber.stash_entry_id !== deletedId),
+      )
+
+      setEntryToDelete(null)
+    } catch (error: unknown) {
+      console.error('Could not delete stash entry:', error)
+
+      let technicalMessage = ''
+
+      if (error instanceof Error) {
+        technicalMessage = error.message
+      } else if (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof error.message === 'string'
+      ) {
+        technicalMessage = error.message
+      }
+
+      const isNetworkError =
+        !navigator.onLine ||
+        /failed to fetch|networkerror|network request failed|fetch failed/i.test(
+          technicalMessage,
+        )
+
+      const message = isNetworkError
+        ? 'Your internet connection was interrupted. Reconnect and try deleting this supply again.'
+        : technicalMessage || 'Please try again.'
+
+      setDeleteError(message)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  function renderEntryActions(entry: StashEntry) {
+    return (
+      <div className="stash-entry-actions">
+        <button
+          className="stash-entry-action stash-entry-action-edit"
+          type="button"
+          onClick={() => onEditSupply(entry.id)}
+          aria-label={`Edit ${entry.product_name}`}
+        >
+          Edit
+        </button>
+        <button
+          className="stash-entry-action stash-entry-action-delete"
+          type="button"
+          onClick={() => openDeleteConfirmation(entry)}
+          aria-label={`Delete ${entry.product_name}`}
+        >
+          Delete
+        </button>
+      </div>
+    )
+  }
+
   function renderEntryDetails(entry: StashEntry) {
     const fiberText = fiberSummary(entry.id)
     const specs = specifications(entry)
@@ -347,9 +465,7 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
           <p className="stash-entry-muted">{specs.join(' · ')}</p>
         )}
         {entry.storage_location && (
-          <p className="stash-entry-muted">
-            Storage: {entry.storage_location}
-          </p>
+          <p className="stash-entry-muted">Storage: {entry.storage_location}</p>
         )}
         {entry.notes && <p className="stash-entry-notes">{entry.notes}</p>}
       </>
@@ -371,6 +487,7 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
             )}
             {renderEntryDetails(entry)}
             <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
+            {renderEntryActions(entry)}
           </div>
         </article>
       )
@@ -394,7 +511,11 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
             {view === 'detailed_list' && renderEntryDetails(entry)}
           </div>
         </div>
-        <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
+
+        <div className="stash-row-trailing">
+          <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
+          {renderEntryActions(entry)}
+        </div>
       </article>
     )
   }
@@ -673,6 +794,55 @@ function MyStash({ onBack, onAddSupply }: MyStashProps) {
           </section>
         )}
       </div>
+
+      {entryToDelete && (
+        <div className="stash-dialog-backdrop">
+          <section
+            className="stash-delete-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="stash-delete-title"
+            aria-describedby="stash-delete-description"
+          >
+            <div className="stash-delete-icon" aria-hidden="true">
+              !
+            </div>
+            <h2 id="stash-delete-title">Delete this supply?</h2>
+            <p className="stash-delete-name">{entryToDelete.product_name}</p>
+            <p id="stash-delete-description">
+              This will permanently remove this entry from My Stash, including
+              its associated photos, fiber details, and project links. This
+              action cannot be undone.
+            </p>
+
+            {deleteError && (
+              <p className="stash-delete-error" role="alert">
+                We couldn't delete this supply. {deleteError}
+              </p>
+            )}
+
+            <div className="stash-delete-actions">
+              <button
+                className="stash-delete-cancel"
+                type="button"
+                onClick={closeDeleteConfirmation}
+                disabled={isDeleting}
+                autoFocus
+              >
+                Cancel
+              </button>
+              <button
+                className="stash-delete-confirm"
+                type="button"
+                onClick={confirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Supply'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <BottomNav
         activePage="stash"

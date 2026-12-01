@@ -100,7 +100,9 @@
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .stash-add-button {
@@ -461,7 +463,9 @@
 }
 
 @keyframes stash-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .stash-empty-state h2,
@@ -673,5 +677,181 @@
   .stash-add-button,
   .stash-secondary-button {
     transition: none;
+  }
+}
+
+/* My Stash Entry actions */
+
+.stash-row-trailing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.stash-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stash-entry-action {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stash-entry-action-edit {
+  color: var(--terracotta);
+}
+
+.stash-entry-action-delete {
+  color: #a34f45;
+}
+
+.stash-entry-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stash-entry-action:focus-visible,
+.stash-delete-actions button:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+.stash-card .stash-entry-actions {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* Delete confirmation dialog */
+
+.stash-dialog-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(40 34 29 / 48%);
+}
+
+.stash-delete-dialog {
+  width: min(100%, 440px);
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 18px 55px rgb(40 34 29 / 22%);
+  text-align: center;
+}
+
+.stash-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 16px;
+  border: 1px solid #d8aaa1;
+  border-radius: 50%;
+  color: #a34f45;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.stash-delete-dialog h2 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 1.65rem;
+}
+
+.stash-delete-name {
+  margin: 10px 0;
+  color: var(--charcoal);
+  font-weight: 700;
+}
+
+.stash-delete-dialog > p:not(.stash-delete-name):not(.stash-delete-error) {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.stash-delete-error {
+  margin: 14px 0 0;
+  color: #a34f45;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.stash-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.stash-delete-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stash-delete-cancel {
+  border: 1px solid var(--terracotta);
+  background: transparent;
+  color: var(--terracotta);
+}
+
+.stash-delete-confirm {
+  border: 1px solid #a34f45;
+  background: #a34f45;
+  color: #fff;
+}
+
+.stash-delete-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .stash-row-trailing {
+    gap: 7px;
+  }
+
+  .stash-row .stash-entry-actions {
+    gap: 9px;
+  }
+
+  .stash-row .stash-entry-action {
+    font-size: 0.74rem;
+  }
+
+  .stash-delete-dialog {
+    padding: 25px 20px;
+  }
+
+  .stash-delete-actions {
+    flex-direction: column-reverse;
+  }
+
+  .stash-delete-actions button {
+    width: 100%;
   }
 }

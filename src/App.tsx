@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   Navigate,
@@ -20,6 +19,11 @@ import AddSupply from './pages/AddSupply'
 import './App.css'
 
 type ReturnPage = 'app' | 'my-stash'
+
+type AddSupplyRouteState = {
+  returnTo?: ReturnPage
+  entryId?: string
+}
 
 function App() {
   return <AppRoutes />
@@ -87,6 +91,16 @@ function AppRoutes() {
     navigate('/add-supply', { state: { returnTo } })
   }
 
+  function openEditSupply(entryId: string) {
+    setAddSupplyNotice('')
+    navigate('/add-supply', {
+      state: {
+        returnTo: 'my-stash',
+        entryId,
+      } satisfies AddSupplyRouteState,
+    })
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setMessage('')
@@ -94,7 +108,9 @@ function AppRoutes() {
     const isCreatingAccount = location.pathname === '/create-account'
 
     if (isCreatingAccount && password !== confirmation) {
-      setMessage('Your passwords do not match. Please check them and try again.')
+      setMessage(
+        'Your passwords do not match. Please check them and try again.',
+      )
       return
     }
 
@@ -177,7 +193,9 @@ function AppRoutes() {
     const emailToConfirm = confirmationEmail || email
 
     if (!emailToConfirm) {
-      setMessage('Please return to account creation and enter your email address.')
+      setMessage(
+        'Please return to account creation and enter your email address.',
+      )
       return
     }
 
@@ -252,9 +270,10 @@ function AppRoutes() {
   const checkEmailState = location.state as { email?: string } | null
   const emailForConfirmation = checkEmailState?.email || confirmationEmail
 
-  const addSupplyState = location.state as { returnTo?: string } | null
+  const addSupplyState = location.state as AddSupplyRouteState | null
   const addSupplyReturnTo: ReturnPage =
     addSupplyState?.returnTo === 'my-stash' ? 'my-stash' : 'app'
+  const editingEntryId = addSupplyState?.entryId
 
   return (
     <Routes>
@@ -372,6 +391,7 @@ function AppRoutes() {
             <MyStash
               onBack={() => navigate('/app')}
               onAddSupply={() => openAddSupply('my-stash')}
+              onEditSupply={openEditSupply}
             />
           ) : (
             <Navigate to="/" replace />
@@ -384,9 +404,12 @@ function AppRoutes() {
         element={
           session ? (
             <AddSupply
-              onBack={() => navigate(
-                addSupplyReturnTo === 'my-stash' ? '/my-stash' : '/app',
-              )}
+              entryId={editingEntryId}
+              onBack={() =>
+                navigate(
+                  addSupplyReturnTo === 'my-stash' ? '/my-stash' : '/app',
+                )
+              }
               onSaved={() => {
                 setAddSupplyNotice('')
                 navigate('/my-stash')
