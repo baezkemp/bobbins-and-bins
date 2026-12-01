@@ -1,328 +1,406 @@
-import { useState, type FormEvent } from 'react'
+
+import { useEffect, useState, type FormEvent } from 'react'
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
+import type { Session } from '@supabase/supabase-js'
+
+import { supabase } from './services/supabase'
+import Welcome from './pages/Welcome'
+import SignIn from './pages/SignIn'
+import CreateAccount from './pages/CreateAccount'
+import CheckEmail from './pages/CheckEmail'
+import Dashboard from './pages/Dashboard'
+import MyStash from './pages/MyStash'
+import AddSupply from './pages/AddSupply'
 import './App.css'
 
-type AuthMode = 'welcome' | 'sign-in' | 'create-account'
-
-function CraftIllustration() {
-  return (
-    <svg
-      className="craft-illustration"
-      viewBox="0 0 720 390"
-      role="img"
-      aria-labelledby="craft-title craft-description"
-    >
-      <title id="craft-title">A maker's collection of craft supplies</title>
-      <desc id="craft-description">
-        Yarn skeins, thread spools, embroidery floss, and knitting needles
-        arranged in a warm, cozy still life.
-      </desc>
-
-      <ellipse cx="360" cy="337" rx="290" ry="25" fill="#ded5c5" opacity=".55" />
-
-      {/* Background leaves */}
-      <g fill="none" stroke="#89977d" strokeWidth="5" strokeLinecap="round">
-        <path d="M106 286 C90 210 115 142 170 91" />
-        <path d="M121 220 C73 211 63 174 68 151 C102 155 128 183 121 220Z" fill="#a8b49a" />
-        <path d="M137 177 C111 131 132 98 157 82 C177 112 169 149 137 177Z" fill="#c0c8ad" />
-        <path d="M596 284 C626 218 615 156 567 107" />
-        <path d="M610 217 C657 205 670 170 666 145 C631 152 605 179 610 217Z" fill="#a8b49a" />
-        <path d="M586 172 C607 128 585 96 560 81 C542 112 550 147 586 172Z" fill="#c0c8ad" />
-      </g>
-
-      {/* Back yarn skeins */}
-      <g transform="rotate(-13 252 190)">
-        <ellipse cx="251" cy="190" rx="77" ry="51" fill="#c77c59" />
-        <path d="M185 183 Q250 132 317 184 M185 197 Q251 247 317 195 M201 157 Q250 221 302 155 M201 224 Q253 159 302 225" fill="none" stroke="#e4a17e" strokeWidth="5" opacity=".85" />
-        <path d="M191 190 Q250 168 310 190" fill="none" stroke="#a85f43" strokeWidth="3" />
-      </g>
-
-      <g transform="rotate(12 474 177)">
-        <ellipse cx="474" cy="177" rx="78" ry="52" fill="#d9b978" />
-        <path d="M406 170 Q475 118 542 171 M406 185 Q474 236 542 184 M423 145 Q475 208 525 145 M423 211 Q474 148 525 211" fill="none" stroke="#f0d69c" strokeWidth="5" opacity=".9" />
-        <path d="M414 177 Q474 154 535 177" fill="none" stroke="#bd9b58" strokeWidth="3" />
-      </g>
-
-      {/* Basket */}
-      <path d="M183 222 Q360 254 537 222 L505 324 Q360 356 215 324Z" fill="#b98b62" />
-      <path d="M183 222 Q360 252 537 222 L529 247 Q360 278 191 247Z" fill="#d2a477" />
-      <path d="M215 265 Q360 292 505 265 M207 290 Q360 318 513 290" fill="none" stroke="#9d704e" strokeWidth="7" opacity=".75" />
-      <path d="M240 238 L260 331 M295 247 L307 341 M360 252 L360 347 M425 247 L413 341 M480 238 L460 331" stroke="#e3bb91" strokeWidth="5" opacity=".75" />
-
-      {/* Front yarn skeins */}
-      <g transform="rotate(9 294 263)">
-        <ellipse cx="294" cy="263" rx="69" ry="43" fill="#a8b49a" />
-        <path d="M234 256 Q294 214 354 256 M234 269 Q294 310 354 269 M248 237 Q294 287 340 237 M248 289 Q294 240 340 289" fill="none" stroke="#d1d9c4" strokeWidth="5" />
-      </g>
-      <g transform="rotate(-8 431 267)">
-        <ellipse cx="431" cy="267" rx="68" ry="43" fill="#e8d8c2" />
-        <path d="M372 259 Q431 218 490 259 M372 273 Q431 314 490 273 M386 241 Q431 291 476 241 M386 292 Q431 243 476 292" fill="none" stroke="#fff4e5" strokeWidth="5" />
-      </g>
-
-      {/* Thread spools */}
-      <g transform="translate(112 275) rotate(-12)">
-        <rect x="0" y="0" width="27" height="66" rx="7" fill="#c77c59" />
-        <rect x="-5" y="-5" width="37" height="9" rx="4" fill="#8e5d47" />
-        <rect x="-5" y="61" width="37" height="9" rx="4" fill="#8e5d47" />
-        <path d="M2 15 H25 M2 23 H25 M2 31 H25 M2 39 H25 M2 47 H25" stroke="#edb08e" strokeWidth="3" />
-      </g>
-      <g transform="translate(568 273) rotate(12)">
-        <rect x="0" y="0" width="27" height="66" rx="7" fill="#d9b978" />
-        <rect x="-5" y="-5" width="37" height="9" rx="4" fill="#a88a55" />
-        <rect x="-5" y="61" width="37" height="9" rx="4" fill="#a88a55" />
-        <path d="M2 15 H25 M2 23 H25 M2 31 H25 M2 39 H25 M2 47 H25" stroke="#f5e0ae" strokeWidth="3" />
-      </g>
-
-      {/* Knitting needles */}
-      <g stroke="#786b5b" strokeWidth="5" strokeLinecap="round">
-        <path d="M271 94 L434 246" />
-        <path d="M292 83 L455 235" />
-      </g>
-      <g fill="#c77c59">
-        <circle cx="268" cy="91" r="5" />
-        <circle cx="289" cy="80" r="5" />
-      </g>
-
-      {/* Small scissors */}
-      <g transform="translate(520 107) rotate(25)" fill="none" stroke="#786b5b" strokeWidth="5">
-        <circle cx="0" cy="0" r="13" />
-        <circle cx="0" cy="38" r="13" />
-        <path d="M10 9 L61 55 M10 29 L61 -16" />
-      </g>
-    </svg>
-  )
-}
+type ReturnPage = 'app' | 'my-stash'
 
 function App() {
-  const [mode, setMode] = useState<AuthMode>('welcome')
+  return <AppRoutes />
+}
+
+function AppRoutes() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const [session, setSession] = useState<Session | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
+  const [confirmationEmail, setConfirmationEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [dashboardNotice, setDashboardNotice] = useState('')
+  const [addSupplyNotice, setAddSupplyNotice] = useState('')
 
-  function openAuth(nextMode: AuthMode) {
-    setMode(nextMode)
+  useEffect(() => {
+    let mounted = true
+
+    async function restoreSession() {
+      const { data, error } = await supabase.auth.getSession()
+
+      if (error) {
+        console.error('Could not restore session:', error.message)
+      }
+
+      if (mounted) {
+        setSession(data.session)
+        setAuthReady(true)
+      }
+    }
+
+    void restoreSession()
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession)
+      setAuthReady(true)
+
+      if (event === 'SIGNED_OUT') {
+        navigate('/', { replace: true })
+      }
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [navigate])
+
+  function openAuth(path: string) {
     setMessage('')
+    navigate(path)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function openAddSupply(returnTo: ReturnPage, notice = '') {
+    setAddSupplyNotice(notice)
+    navigate('/add-supply', { state: { returnTo } })
+  }
 
-    if (mode === 'create-account' && password !== confirmation) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setMessage('')
+
+    const isCreatingAccount = location.pathname === '/create-account'
+
+    if (isCreatingAccount && password !== confirmation) {
       setMessage('Your passwords do not match. Please check them and try again.')
       return
     }
 
-    setMessage(
-      'Your form is ready. Account creation and sign-in will be enabled when we connect Supabase.',
-    )
+    setIsSubmitting(true)
+
+    try {
+      if (isCreatingAccount) {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: window.location.origin,
+          },
+        })
+
+        if (error) throw error
+
+        if (data.session) {
+          setSession(data.session)
+          navigate('/app', { replace: true })
+        } else {
+          setConfirmationEmail(email)
+          navigate('/check-email', { state: { email } })
+        }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
+
+        if (error) throw error
+
+        setSession(data.session)
+        setMessage('')
+        navigate('/app', { replace: true })
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  if (mode === 'welcome') {
-    return (
-      <main className="welcome-page">
-        <div className="welcome-shell">
-          <header className="brand">
-            <div className="brand-mark" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div>
-              <p className="brand-name">Bobbins &amp; Bins</p>
-              <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
-            </div>
-          </header>
+  async function handlePasswordReset() {
+    if (!email.trim()) {
+      setMessage('Enter your email address first, then select Forgot password.')
+      return
+    }
 
-          <section className="welcome-card" aria-labelledby="welcome-heading">
-            <div className="artwork-wrap">
-              <CraftIllustration />
-            </div>
+    setIsSubmitting(true)
+    setMessage('')
 
-            <div className="welcome-copy">
-              <p className="eyebrow">A little more room to create</p>
-              <h1 id="welcome-heading">Your stash, all in one place.</h1>
-              <p className="welcome-description">
-                Keep track of the yarn, thread, and supplies you love
-                — so you can spend less time searching and more time making.
-              </p>
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      })
 
-              <div className="welcome-actions">
-                <button
-                  className="button button-primary"
-                  type="button"
-                  onClick={() => openAuth('create-account')}
-                >
-                  Create Account
-                </button>
-                <button
-                  className="button button-secondary"
-                  type="button"
-                  onClick={() => openAuth('sign-in')}
-                >
-                  Sign In
-                </button>
-              </div>
-              <p className="welcome-footnote">
-                A cozy home for everything in your craft stash.
-              </p>
-            </div>
-          </section>
+      if (error) throw error
 
-          <footer className="page-footer">
-            Made for makers, one skein at a time.
-          </footer>
-        </div>
-      </main>
-    )
+      setMessage(
+        'If an account exists for that email, a password reset link will be sent.',
+      )
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'We could not send the reset email. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  const isCreatingAccount = mode === 'create-account'
+  async function handleResendConfirmation() {
+    const emailToConfirm = confirmationEmail || email
+
+    if (!emailToConfirm) {
+      setMessage('Please return to account creation and enter your email address.')
+      return
+    }
+
+    setIsSubmitting(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: emailToConfirm,
+        options: { emailRedirectTo: window.location.origin },
+      })
+
+      if (error) throw error
+
+      setMessage(
+        'A new confirmation email has been sent. Please check your inbox.',
+      )
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'We could not resend the email. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setIsSubmitting(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      })
+
+      if (error) throw error
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Google sign-in could not be started. Please try again.',
+      )
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleSignOut() {
+    setIsSubmitting(true)
+    setDashboardNotice('')
+
+    const { error } = await supabase.auth.signOut()
+
+    setIsSubmitting(false)
+
+    if (error) {
+      setDashboardNotice(`We couldn't sign you out: ${error.message}`)
+    } else {
+      setSession(null)
+      setMessage('')
+      navigate('/', { replace: true })
+    }
+  }
+
+  if (!authReady) {
+    return <p>Loading Bobbins &amp; Bins...</p>
+  }
+
+  const checkEmailState = location.state as { email?: string } | null
+  const emailForConfirmation = checkEmailState?.email || confirmationEmail
+
+  const addSupplyState = location.state as { returnTo?: string } | null
+  const addSupplyReturnTo: ReturnPage =
+    addSupplyState?.returnTo === 'my-stash' ? 'my-stash' : 'app'
 
   return (
-    <main className="auth-page">
-      <div className="auth-shell">
-        <button
-          className="back-link"
-          type="button"
-          onClick={() => openAuth('welcome')}
-        >
-          <span aria-hidden="true">←</span> Back to welcome
-        </button>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          session ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <Welcome
+              onSignIn={() => openAuth('/sign-in')}
+              onCreateAccount={() => openAuth('/create-account')}
+            />
+          )
+        }
+      />
 
-        <section className="auth-card" aria-labelledby="auth-heading">
-          <header className="auth-brand">
-            <div className="brand-mark brand-mark-small" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <p className="brand-name">Bobbins &amp; Bins</p>
-            <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
-          </header>
+      <Route
+        path="/sign-in"
+        element={
+          session ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <SignIn
+              email={email}
+              password={password}
+              message={message}
+              isSubmitting={isSubmitting}
+              onEmailChange={setEmail}
+              onPasswordChange={setPassword}
+              onSubmit={handleSubmit}
+              onPasswordReset={handlePasswordReset}
+              onGoogleSignIn={handleGoogleSignIn}
+              onBack={() => openAuth('/')}
+              onCreateAccount={() => openAuth('/create-account')}
+            />
+          )
+        }
+      />
 
-          <div className="auth-copy">
-            <h1 id="auth-heading">
-              {isCreatingAccount ? 'Create your account' : 'Welcome back'}
-            </h1>
-            <p>
-              {isCreatingAccount
-                ? 'Make a little room for everything you create.'
-                : 'Your stash is waiting right where you left it.'}
-            </p>
-          </div>
+      <Route
+        path="/create-account"
+        element={
+          session ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <CreateAccount
+              name={name}
+              email={email}
+              password={password}
+              confirmation={confirmation}
+              message={message}
+              isSubmitting={isSubmitting}
+              onNameChange={setName}
+              onEmailChange={setEmail}
+              onPasswordChange={setPassword}
+              onConfirmationChange={setConfirmation}
+              onSubmit={handleSubmit}
+              onGoogleSignIn={handleGoogleSignIn}
+              onBack={() => openAuth('/')}
+              onSignIn={() => openAuth('/sign-in')}
+            />
+          )
+        }
+      />
 
-          <form className="auth-form" onSubmit={handleSubmit}>
-            {isCreatingAccount && (
-              <label className="form-field">
-                <span>Your name</span>
-                <input
-                  autoComplete="name"
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Name"
-                  required
-                  type="text"
-                  value={name}
-                />
-              </label>
-            )}
+      <Route
+        path="/check-email"
+        element={
+          session ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <CheckEmail
+              email={emailForConfirmation}
+              message={message}
+              isSubmitting={isSubmitting}
+              onBack={() => openAuth('/sign-in')}
+              onResend={handleResendConfirmation}
+            />
+          )
+        }
+      />
 
-            <label className="form-field">
-              <span>Email address</span>
-              <input
-                autoComplete="email"
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                required
-                type="email"
-                value={email}
-              />
-            </label>
-
-            <label className="form-field">
-              <span>Password</span>
-              <input
-                autoComplete={isCreatingAccount ? 'new-password' : 'current-password'}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
-                required
-                type="password"
-                value={password}
-              />
-            </label>
-
-            {isCreatingAccount && (
-              <>
-                <p className="field-hint">
-                  Use at least 8 characters, including a number.
-                </p>
-                <label className="form-field">
-                  <span>Confirm password</span>
-                  <input
-                    autoComplete="new-password"
-                    onChange={(event) => setConfirmation(event.target.value)}
-                    placeholder="Enter your password again"
-                    required
-                    type="password"
-                    value={confirmation}
-                  />
-                </label>
-              </>
-            )}
-
-            {!isCreatingAccount && (
-              <button
-                className="text-button forgot-link"
-                type="button"
-                onClick={() =>
-                  setMessage('Password reset will be available when authentication is connected.')
-                }
-              >
-                Forgot password?
-              </button>
-            )}
-
-            <button className="button button-primary auth-submit" type="submit">
-              {isCreatingAccount ? 'Create Account' : 'Sign In'}
-            </button>
-          </form>
-
-          <div className="auth-divider">
-            <span>or</span>
-          </div>
-
-          <button
-            className="button button-google"
-            type="button"
-            onClick={() =>
-              setMessage('Google sign-in will be available when authentication is connected.')
-            }
-          >
-            <span className="google-g" aria-hidden="true">G</span>
-            Continue with Google
-          </button>
-
-          {message && (
-            <p className="form-message" role="status">
-              {message}
-            </p>
-          )}
-
-          <p className="auth-switch">
-            {isCreatingAccount ? 'Already have an account?' : 'New to Bobbins & Bins?'}{' '}
-            <button
-              className="text-button"
-              type="button"
-              onClick={() =>
-                openAuth(isCreatingAccount ? 'sign-in' : 'create-account')
+      <Route
+        path="/app"
+        element={
+          session ? (
+            <Dashboard
+              onOpenStash={() => {
+                setDashboardNotice('')
+                navigate('/my-stash')
+              }}
+              onAddSupply={() => openAddSupply('app')}
+              onScanSupply={() =>
+                openAddSupply(
+                  'app',
+                  'Barcode scanning will be connected in a later step. You can enter the product details manually for now.',
+                )
               }
-            >
-              {isCreatingAccount ? 'Sign in' : 'Create an account'}
-            </button>
-          </p>
-        </section>
-      </div>
-    </main>
+              onNotice={setDashboardNotice}
+              onSignOut={handleSignOut}
+              isSubmitting={isSubmitting}
+              notice={dashboardNotice}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/my-stash"
+        element={
+          session ? (
+            <MyStash
+              onBack={() => navigate('/app')}
+              onAddSupply={() => openAddSupply('my-stash')}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/add-supply"
+        element={
+          session ? (
+            <AddSupply
+              onBack={() => navigate(
+                addSupplyReturnTo === 'my-stash' ? '/my-stash' : '/app',
+              )}
+              onSaved={() => {
+                setAddSupplyNotice('')
+                navigate('/my-stash')
+              }}
+              notice={addSupplyNotice}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 

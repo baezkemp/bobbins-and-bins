@@ -1,0 +1,10 @@
+/* Email confirmation page */
+
+.confirmation-back-button {
+  margin-top: 24px;
+}
+
+.confirmation-resend-button {
+  width: 100%;
+  margin-top: 12px;
+}

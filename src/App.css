@@ -1,17 +1,4 @@
-.welcome-page,
-.auth-page {
-  min-height: 100vh;
-  padding: 42px 24px 28px;
-  background:
-    radial-gradient(ellipse at 12% 12%, rgba(217, 185, 120, 0.13), transparent 34%),
-    radial-gradient(ellipse at 88% 82%, rgba(168, 180, 154, 0.16), transparent 32%),
-    var(--cream);
-}
-
-.welcome-shell {
-  width: min(100%, 960px);
-  margin: 0 auto;
-}
+/* Shared brand styles */
 
 .brand {
   display: flex;
@@ -69,39 +56,6 @@
   letter-spacing: 0.35px;
 }
 
-.welcome-card {
-  overflow: hidden;
-  border: 1px solid rgba(126, 109, 87, 0.12);
-  border-radius: 28px;
-  background: var(--white);
-  box-shadow: 0 18px 55px rgba(81, 72, 63, 0.09);
-}
-
-.artwork-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 300px;
-  padding: 18px 30px 0;
-  background:
-    radial-gradient(ellipse at 50% 70%, rgba(217, 185, 120, 0.22), transparent 62%),
-    #eee8dc;
-}
-
-.craft-illustration {
-  display: block;
-  width: min(100%, 690px);
-  height: auto;
-  max-height: 340px;
-}
-
-.welcome-copy {
-  max-width: 590px;
-  margin: 0 auto;
-  padding: 28px 32px 38px;
-  text-align: center;
-}
-
 .eyebrow {
   margin: 0 0 9px;
   color: #8b967e;
@@ -111,30 +65,7 @@
   text-transform: uppercase;
 }
 
-.welcome-copy h1,
-.auth-copy h1 {
-  margin: 0;
-  color: var(--charcoal);
-  font-family: var(--heading-font);
-  font-size: clamp(32px, 5vw, 43px);
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.8px;
-}
-
-.welcome-description {
-  max-width: 470px;
-  margin: 14px auto 25px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.75;
-}
-
-.welcome-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
+/* Shared buttons */
 
 .button {
   display: inline-flex;
@@ -155,6 +86,12 @@
 
 .button:hover {
   transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
 }
 
 .button-primary {
@@ -178,26 +115,18 @@
   background: #fbf2ed;
 }
 
-.welcome-footnote {
-  margin: 20px 0 0;
-  color: #a39a90;
-  font-size: 12px;
-}
-
-.page-footer {
-  padding: 22px 0 0;
-  color: #9b9185;
-  font-size: 12px;
-  text-align: center;
-}
-
-/* Authentication screens */
+/* Shared authentication layout */
 
 .auth-page {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 54px;
+  min-height: 100vh;
+  padding: 54px 24px 28px;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(217, 185, 120, 0.13), transparent 34%),
+    radial-gradient(ellipse at 88% 82%, rgba(168, 180, 154, 0.16), transparent 32%),
+    var(--cream);
 }
 
 .auth-shell {
@@ -212,6 +141,7 @@
   color: var(--terracotta);
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .back-link {
@@ -278,7 +208,13 @@
 }
 
 .auth-copy h1 {
+  margin: 0;
+  color: var(--charcoal);
+  font-family: var(--heading-font);
   font-size: 30px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.8px;
 }
 
 .auth-copy p {
@@ -328,11 +264,6 @@
   margin: -8px 0 0;
   color: var(--muted);
   font-size: 11px;
-}
-
-.forgot-link {
-  align-self: flex-end;
-  margin-top: -5px;
 }
 
 .auth-submit {
@@ -397,14 +328,9 @@
   margin-left: 3px;
 }
 
-/* Small screens */
+/* Responsive shared styles */
 
 @media (max-width: 600px) {
-  .welcome-page,
-  .auth-page {
-    padding: 24px 15px;
-  }
-
   .brand {
     margin-bottom: 20px;
   }
@@ -413,47 +339,16 @@
     font-size: 22px;
   }
 
-  .welcome-card {
-    border-radius: 21px;
-  }
-
-  .artwork-wrap {
-    min-height: 205px;
-    padding: 12px 8px 0;
-  }
-
-  .craft-illustration {
-    max-height: 225px;
-  }
-
-  .welcome-copy {
-    padding: 25px 21px 30px;
-  }
-
-  .welcome-copy h1 {
-    font-size: 33px;
-  }
-
-  .welcome-description {
-    font-size: 14px;
-  }
-
-  .welcome-actions {
-    flex-direction: column;
-  }
-
-  .welcome-actions .button {
-    width: 100%;
-  }
-
   .auth-page {
-    padding-top: 28px;
+    padding: 28px 15px 24px;
   }
 
   .auth-card {
     padding: 29px 23px 25px;
   }
 }
+
+/* Accessibility: reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
   *,

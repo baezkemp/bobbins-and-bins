@@ -1,0 +1,42 @@
+/* Sign-in page */
+
+.forgot-link {
+  align-self: flex-end;
+  margin-top: -5px;
+}
+
+/* Password visibility */
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 64px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--charcoal);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

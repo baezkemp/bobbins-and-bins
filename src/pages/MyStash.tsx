@@ -1,0 +1,688 @@
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../services/supabase'
+import BottomNav from '../components/layout/BottomNav'
+import LoadingState from '../components/shared/LoadingState'
+import '../styles/MyStash.css'
+
+type StashEntry = {
+  id: string
+  category: string
+  product_name: string
+  brand: string | null
+  color: string
+  color_number: string | null
+  barcode: string | null
+  quantity: number
+  quantity_unit: string | null
+  weight_size: string | null
+  weight_unit: string | null
+  length_value: number | null
+  length_unit: string | null
+  dye_lot: string | null
+  storage_location: string | null
+  notes: string | null
+  created_at: string
+}
+
+type EntryFiber = {
+  stash_entry_id: string
+  fiber_name: string
+  percentage: number | null
+}
+
+type StashView = 'simple_list' | 'detailed_list' | 'card_view'
+type SortOption =
+  | 'recently_added'
+  | 'oldest_added'
+  | 'product_name'
+  | 'brand'
+  | 'category'
+  | 'color'
+
+type MyStashProps = {
+  onBack: () => void
+  onAddSupply: () => void
+}
+
+const viewLabels: Record<StashView, string> = {
+  simple_list: 'Simple List',
+  detailed_list: 'Detailed List',
+  card_view: 'Card View',
+}
+
+const sortLabels: Record<SortOption, string> = {
+  recently_added: 'Recently Added',
+  oldest_added: 'Oldest Added',
+  product_name: 'Product Name',
+  brand: 'Brand',
+  category: 'Category',
+  color: 'Color',
+}
+
+function titleCase(value: string) {
+  return value
+    .split(/[_\s-]+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
+function MyStash({ onBack, onAddSupply }: MyStashProps) {
+  const [entries, setEntries] = useState<StashEntry[]>([])
+  const [fibers, setFibers] = useState<EntryFiber[]>([])
+  const [search, setSearch] = useState('')
+  const [view, setView] = useState<StashView>('simple_list')
+  const [sort, setSort] = useState<SortOption>('recently_added')
+  const [showFilters, setShowFilters] = useState(false)
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [colorFilter, setColorFilter] = useState('')
+  const [fiberFilter, setFiberFilter] = useState('')
+  const [weightFilter, setWeightFilter] = useState('')
+  const [storageFilter, setStorageFilter] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadStash() {
+      setIsLoading(true)
+      setErrorMessage('')
+
+      const { data, error } = await supabase
+        .from('stash_entries')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        if (active) {
+          setErrorMessage(error.message)
+          setIsLoading(false)
+        }
+        return
+      }
+
+      const loadedEntries = (data ?? []) as StashEntry[]
+      let loadedFibers: EntryFiber[] = []
+
+      if (loadedEntries.length > 0) {
+        const entryIds = loadedEntries.map((entry) => entry.id)
+
+        const { data: fiberData, error: fiberError } = await supabase
+          .from('stash_entry_fibers')
+          .select('stash_entry_id, fiber_name, percentage')
+          .in('stash_entry_id', entryIds)
+
+        if (fiberError) {
+          console.error(
+            'Could not load stash fiber details:',
+            fiberError.message,
+          )
+        } else {
+          loadedFibers = (fiberData ?? []) as EntryFiber[]
+        }
+      }
+
+      if (active) {
+        setEntries(loadedEntries)
+        setFibers(loadedFibers)
+        setIsLoading(false)
+      }
+    }
+
+    void loadStash()
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const fibersByEntry = useMemo(() => {
+    const grouped = new Map<string, EntryFiber[]>()
+
+    for (const fiber of fibers) {
+      const current = grouped.get(fiber.stash_entry_id) ?? []
+      current.push(fiber)
+      grouped.set(fiber.stash_entry_id, current)
+    }
+
+    return grouped
+  }, [fibers])
+
+  const categories = useMemo(
+    () =>
+      [...new Set(entries.map((entry) => entry.category).filter(Boolean))].sort(),
+    [entries],
+  )
+
+  const colors = useMemo(
+    () => [...new Set(entries.map((entry) => entry.color).filter(Boolean))].sort(),
+    [entries],
+  )
+
+  const fiberNames = useMemo(
+    () =>
+      [...new Set(fibers.map((fiber) => fiber.fiber_name).filter(Boolean))].sort(),
+    [fibers],
+  )
+
+  const weights = useMemo(
+    () =>
+      [
+        ...new Set(
+          entries
+            .map((entry) =>
+              entry.weight_size
+                ? `${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`
+                : '',
+            )
+            .filter(Boolean),
+        ),
+      ].sort(),
+    [entries],
+  )
+
+  const storageLocations = useMemo(
+    () =>
+      [
+        ...new Set(
+          entries
+            .map((entry) => entry.storage_location)
+            .filter((location): location is string => Boolean(location)),
+        ),
+      ].sort(),
+    [entries],
+  )
+
+  const filteredEntries = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase()
+
+    const filtered = entries.filter((entry) => {
+      const entryFibers = fibersByEntry.get(entry.id) ?? []
+
+      const matchesSearch =
+        !normalizedSearch ||
+        [
+          entry.category,
+          entry.product_name,
+          entry.brand,
+          entry.color,
+          entry.color_number,
+          entry.barcode,
+          entry.dye_lot,
+          entry.storage_location,
+          ...entryFibers.map((fiber) => fiber.fiber_name),
+        ]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(normalizedSearch))
+
+      const matchesCategory =
+        !categoryFilter || entry.category === categoryFilter
+      const matchesColor = !colorFilter || entry.color === colorFilter
+      const matchesFiber =
+        !fiberFilter ||
+        entryFibers.some(
+          (fiber) => fiber.fiber_name.toLowerCase() === fiberFilter.toLowerCase(),
+        )
+
+      const entryWeight = entry.weight_size
+        ? `${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`
+        : ''
+      const matchesWeight = !weightFilter || entryWeight === weightFilter
+
+      const matchesStorage =
+        !storageFilter || entry.storage_location === storageFilter
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesColor &&
+        matchesFiber &&
+        matchesWeight &&
+        matchesStorage
+      )
+    })
+
+    return filtered.sort((a, b) => {
+      switch (sort) {
+        case 'oldest_added':
+          return (
+            new Date(a.created_at).getTime() -
+            new Date(b.created_at).getTime()
+          )
+        case 'product_name':
+          return a.product_name.localeCompare(b.product_name)
+        case 'brand':
+          return (a.brand ?? '').localeCompare(b.brand ?? '')
+        case 'category':
+          return a.category.localeCompare(b.category)
+        case 'color':
+          return a.color.localeCompare(b.color)
+        case 'recently_added':
+        default:
+          return (
+            new Date(b.created_at).getTime() -
+            new Date(a.created_at).getTime()
+          )
+      }
+    })
+  }, [
+    entries,
+    fibersByEntry,
+    search,
+    categoryFilter,
+    colorFilter,
+    fiberFilter,
+    weightFilter,
+    storageFilter,
+    sort,
+  ])
+
+  const hasActiveFilters = Boolean(
+    categoryFilter ||
+      colorFilter ||
+      fiberFilter ||
+      weightFilter ||
+      storageFilter,
+  )
+
+  function clearFilters() {
+    setCategoryFilter('')
+    setColorFilter('')
+    setFiberFilter('')
+    setWeightFilter('')
+    setStorageFilter('')
+  }
+
+  function clearSearchAndFilters() {
+    setSearch('')
+    clearFilters()
+  }
+
+  function fiberSummary(entryId: string) {
+    const entryFibers = fibersByEntry.get(entryId) ?? []
+
+    if (entryFibers.length === 0) return ''
+
+    return entryFibers
+      .map((fiber) =>
+        fiber.percentage === null
+          ? fiber.fiber_name
+          : `${fiber.percentage}% ${fiber.fiber_name}`,
+      )
+      .join(' · ')
+  }
+
+  function quantityLabel(entry: StashEntry) {
+    return `${entry.quantity} ${entry.quantity_unit ?? 'units'}`
+  }
+
+  function specifications(entry: StashEntry) {
+    const details: string[] = []
+
+    if (entry.weight_size) {
+      details.push(
+        `Weight: ${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`,
+      )
+    }
+
+    if (entry.length_value !== null && entry.length_value !== undefined) {
+      details.push(
+        `Length: ${entry.length_value}${entry.length_unit ? ` ${entry.length_unit}` : ''}`,
+      )
+    }
+
+    if (entry.dye_lot) details.push(`Dye lot: ${entry.dye_lot}`)
+
+    return details
+  }
+
+  function renderEntryDetails(entry: StashEntry) {
+    const fiberText = fiberSummary(entry.id)
+    const specs = specifications(entry)
+
+    return (
+      <>
+        {fiberText && <p className="stash-entry-muted">{fiberText}</p>}
+        {specs.length > 0 && (
+          <p className="stash-entry-muted">{specs.join(' · ')}</p>
+        )}
+        {entry.storage_location && (
+          <p className="stash-entry-muted">
+            Storage: {entry.storage_location}
+          </p>
+        )}
+        {entry.notes && <p className="stash-entry-notes">{entry.notes}</p>}
+      </>
+    )
+  }
+
+  function renderEntry(entry: StashEntry) {
+    if (view === 'card_view') {
+      return (
+        <article className="stash-card" key={entry.id}>
+          <div className="stash-card-color" aria-hidden="true" />
+          <div className="stash-card-content">
+            <p className="stash-entry-category">{titleCase(entry.category)}</p>
+            <h2>{entry.product_name}</h2>
+            {entry.brand && <p className="stash-entry-brand">{entry.brand}</p>}
+            <p className="stash-entry-color">{entry.color}</p>
+            {entry.color_number && (
+              <p className="stash-entry-muted">Color #{entry.color_number}</p>
+            )}
+            {renderEntryDetails(entry)}
+            <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
+          </div>
+        </article>
+      )
+    }
+
+    return (
+      <article
+        className={`stash-row ${view === 'detailed_list' ? 'stash-row-detailed' : ''}`}
+        key={entry.id}
+      >
+        <div className="stash-row-main">
+          <div className="stash-row-color" aria-hidden="true" />
+          <div className="stash-row-copy">
+            <p className="stash-entry-category">{titleCase(entry.category)}</p>
+            <h2>{entry.product_name}</h2>
+            {entry.brand && <p className="stash-entry-brand">{entry.brand}</p>}
+            <p className="stash-entry-color">
+              {entry.color}
+              {entry.color_number ? ` · #${entry.color_number}` : ''}
+            </p>
+            {view === 'detailed_list' && renderEntryDetails(entry)}
+          </div>
+        </div>
+        <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
+      </article>
+    )
+  }
+
+  return (
+    <main className="stash-page">
+      <div className="stash-shell">
+        <header className="stash-header">
+          <button className="stash-back-button" type="button" onClick={onBack}>
+            <span aria-hidden="true">←</span> Home
+          </button>
+          <div className="stash-brand">
+            <p className="stash-brand-name">Bobbins &amp; Bins</p>
+            <p className="stash-brand-tagline">
+              For every skein, spool &amp; stitch.
+            </p>
+          </div>
+          <span className="stash-header-spacer" />
+        </header>
+
+        <section className="stash-heading">
+          <div>
+            <p className="stash-eyebrow">Your collection</p>
+            <h1>My Stash</h1>
+            <p className="stash-count">
+              {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+            </p>
+          </div>
+          <button
+            className="stash-add-button"
+            type="button"
+            onClick={onAddSupply}
+          >
+            <span aria-hidden="true">＋</span> Grow My Stash
+          </button>
+        </section>
+
+        <section className="stash-toolbar" aria-label="Stash tools">
+          <label className="stash-search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              placeholder="Search your stash..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search your stash"
+            />
+            {search && (
+              <button
+                type="button"
+                className="stash-clear-search"
+                aria-label="Clear search"
+                onClick={() => setSearch('')}
+              >
+                ×
+              </button>
+            )}
+          </label>
+
+          <div className="stash-toolbar-controls">
+            <button
+              className={`stash-tool-button ${showFilters ? 'is-active' : ''}`}
+              type="button"
+              onClick={() => setShowFilters((visible) => !visible)}
+              aria-expanded={showFilters}
+            >
+              <span aria-hidden="true">☷</span> Filter
+              {hasActiveFilters && <span className="stash-filter-dot" />}
+            </button>
+
+            <label className="stash-sort-control">
+              <span aria-hidden="true">↕</span>
+              <span>Sort</span>
+              <select
+                aria-label="Sort stash"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortOption)}
+              >
+                {Object.entries(sortLabels).map(([value, label]) => (
+                  <option value={value} key={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="stash-view-control">
+              <span>View</span>
+              <select
+                aria-label="Stash view"
+                value={view}
+                onChange={(event) => setView(event.target.value as StashView)}
+              >
+                {Object.entries(viewLabels).map(([value, label]) => (
+                  <option value={value} key={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+
+        {showFilters && (
+          <section className="stash-filter-panel" aria-label="Filter stash">
+            <div className="stash-filter-heading">
+              <h2>Filter your stash</h2>
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+
+            <div className="stash-filter-grid">
+              <label>
+                Category
+                <select
+                  value={categoryFilter}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
+                >
+                  <option value="">All categories</option>
+                  {categories.map((category) => (
+                    <option value={category} key={category}>
+                      {titleCase(category)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Color
+                <select
+                  value={colorFilter}
+                  onChange={(event) => setColorFilter(event.target.value)}
+                >
+                  <option value="">All colors</option>
+                  {colors.map((color) => (
+                    <option value={color} key={color}>
+                      {color}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Material / Fiber
+                <select
+                  value={fiberFilter}
+                  onChange={(event) => setFiberFilter(event.target.value)}
+                >
+                  <option value="">All materials</option>
+                  {fiberNames.map((fiber) => (
+                    <option value={fiber} key={fiber}>
+                      {fiber}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Yarn Weight
+                <select
+                  value={weightFilter}
+                  onChange={(event) => setWeightFilter(event.target.value)}
+                >
+                  <option value="">All weights</option>
+                  {weights.map((weight) => (
+                    <option value={weight} key={weight}>
+                      {weight}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Storage Location
+                <select
+                  value={storageFilter}
+                  onChange={(event) => setStorageFilter(event.target.value)}
+                >
+                  <option value="">All locations</option>
+                  {storageLocations.map((location) => (
+                    <option value={location} key={location}>
+                      {location}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </section>
+        )}
+
+        {isLoading ? (
+          <LoadingState
+            message="Gathering your stash..."
+            className="stash-state"
+            spinnerClassName="stash-spinner"
+          />
+        ) : errorMessage ? (
+          <div className="stash-state stash-error" role="alert">
+            <h2>We couldn't load your stash.</h2>
+            <p>{errorMessage}</p>
+            <button
+              className="stash-secondary-button"
+              type="button"
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </button>
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="stash-empty-state">
+            <div className="stash-empty-art" aria-hidden="true">
+              <span>✳</span>
+              <span>◌</span>
+              <span>✧</span>
+            </div>
+            <p className="stash-eyebrow">A fresh start</p>
+            <h2>Your stash is ready to grow.</h2>
+            <p>
+              Add your yarn, thread, and other supplies to keep everything
+              together in one cozy place.
+            </p>
+            <div className="stash-empty-actions">
+              <button
+                className="stash-add-button"
+                type="button"
+                onClick={onAddSupply}
+              >
+                Grow My Stash
+              </button>
+              <button
+                className="stash-secondary-button"
+                type="button"
+                onClick={onAddSupply}
+              >
+                Scan a Barcode
+              </button>
+            </div>
+          </div>
+        ) : filteredEntries.length === 0 ? (
+          <div className="stash-no-results">
+            <div className="stash-no-results-icon" aria-hidden="true">
+              ⌕
+            </div>
+            <h2>No supplies found</h2>
+            <p>
+              We couldn't find anything matching that search or those filters.
+              Your stash entries are still here.
+            </p>
+            <div className="stash-empty-actions">
+              <button
+                className="stash-secondary-button"
+                type="button"
+                onClick={clearSearchAndFilters}
+              >
+                Clear Search &amp; Filters
+              </button>
+              <button
+                className="stash-text-button"
+                type="button"
+                onClick={() => setSearch('')}
+              >
+                Try Another Search
+              </button>
+            </div>
+          </div>
+        ) : (
+          <section className="stash-results" aria-label="Your stash entries">
+            <div className="stash-results-heading">
+              <h2>Your supplies</h2>
+              <span>{filteredEntries.length} shown</span>
+            </div>
+            <div className={`stash-entry-list stash-layout-${view}`}>
+              {filteredEntries.map(renderEntry)}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <BottomNav
+        activePage="stash"
+        onOpenHome={onBack}
+        onOpenStash={() => {}}
+        onAdd={onAddSupply}
+        onFind={onAddSupply}
+      />
+    </main>
+  )
+}
+
+export default MyStash

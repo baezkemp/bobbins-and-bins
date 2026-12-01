@@ -1,0 +1,257 @@
+/* Home dashboard */
+
+.dashboard-page {
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+  background: var(--cream);
+}
+
+.dashboard-shell {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 48px;
+}
+
+.settings-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--charcoal);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.settings-button:hover {
+  border-color: var(--terracotta);
+}
+
+.dashboard-welcome {
+  margin-bottom: 30px;
+}
+
+.dashboard-welcome h1 {
+  margin: 8px 0;
+  color: var(--charcoal);
+  font-family: var(--heading-font);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 500;
+}
+
+.dashboard-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 180px;
+  padding: 25px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  color: var(--charcoal);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(81, 72, 63, 0.15);
+}
+
+.dashboard-card-sage {
+  background: var(--sage);
+}
+
+.dashboard-card-honey {
+  background: var(--honey);
+}
+
+.dashboard-card-terracotta {
+  background: var(--terracotta);
+}
+
+.dashboard-card-warm-gray {
+  background: var(--muted);
+  color: var(--white);
+}
+
+.dashboard-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 17px;
+  border-radius: 13px;
+  background: rgba(255, 254, 250, 0.55);
+  color: var(--charcoal);
+}
+
+.dashboard-card-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.dashboard-card-title {
+  margin-bottom: 6px;
+  font-family: var(--heading-font);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.dashboard-card-description {
+  color: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.dashboard-card-warm-gray .dashboard-card-icon {
+  background: rgba(255, 254, 250, 0.2);
+  color: var(--white);
+}
+
+.inspiration-card {
+  margin-top: 30px;
+  padding: 25px 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 5px 18px rgba(81, 72, 63, 0.05);
+}
+
+.inspiration-card h2 {
+  margin: 8px 0;
+  color: var(--charcoal);
+  font-family: var(--heading-font);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.inspiration-card p:last-child {
+  margin-bottom: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.dashboard-notice {
+  margin: 20px 0 0;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--charcoal);
+  font-size: 0.9rem;
+}
+
+.dashboard-footer {
+  padding: 30px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.dashboard-signout {
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .dashboard-page {
+    padding: 24px 18px 100px;
+  }
+
+  .dashboard-header {
+    margin-bottom: 36px;
+  }
+
+  .dashboard-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dashboard-card {
+    min-height: 170px;
+    padding: 17px;
+  }
+
+  .dashboard-card-title {
+    font-size: 1.15rem;
+  }
+
+  .dashboard-card-description {
+    font-size: 0.8rem;
+  }
+
+  .inspiration-card {
+    padding: 22px;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 8px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--white);
+  }
+
+  .nav-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .nav-item span {
+    font-size: 1.25rem;
+  }
+
+  .nav-item-active {
+    color: var(--terracotta);
+    font-weight: 700;
+  }
+
+  .dashboard-footer {
+    display: none;
+  }
+}
