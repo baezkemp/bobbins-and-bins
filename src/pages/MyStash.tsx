@@ -10,6 +10,7 @@ type StashEntry = {
   product_name: string
   brand: string | null
   color: string
+  color_family: string | null
   color_number: string | null
   barcode: string | null
   quantity: number
@@ -43,6 +44,7 @@ type MyStashProps = {
   onBack: () => void
   onAddSupply: () => void
   onEditSupply: (entryId: string) => void
+  onViewSupply: (entryID: string) => void
 }
 
 const viewLabels: Record<StashView, string> = {
@@ -60,6 +62,24 @@ const sortLabels: Record<SortOption, string> = {
   color: 'Color',
 }
 
+const colorFamilies = [
+  { value: 'red', label: 'Red' },
+  { value: 'orange', label: 'Orange' },
+  { value: 'yellow', label: 'Yellow' },
+  { value: 'green', label: 'Green' },
+  { value: 'blue', label: 'Blue' },
+  { value: 'purple', label: 'Purple' },
+  { value: 'pink', label: 'Pink' },
+  { value: 'brown', label: 'Brown' },
+  { value: 'black', label: 'Black' },
+  { value: 'white_cream', label: 'White / Cream' },
+  { value: 'gray', label: 'Gray' },
+  { value: 'metallic', label: 'Metallic' },
+  { value: 'multicolor', label: 'Multicolor' },
+  { value: 'natural_undyed', label: 'Natural / Undyed' },
+  { value: 'other_unclassified', label: 'Other / Unclassified' },
+]
+
 function titleCase(value: string) {
   return value
     .split(/[_\s-]+/)
@@ -67,7 +87,12 @@ function titleCase(value: string) {
     .join(' ')
 }
 
-function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
+function MyStash({
+  onBack,
+  onAddSupply,
+  onEditSupply,
+  onViewSupply,
+}: MyStashProps) {
   const [entries, setEntries] = useState<StashEntry[]>([])
   const [fibers, setFibers] = useState<EntryFiber[]>([])
   const [search, setSearch] = useState('')
@@ -75,7 +100,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
   const [sort, setSort] = useState<SortOption>('recently_added')
   const [showFilters, setShowFilters] = useState(false)
   const [categoryFilter, setCategoryFilter] = useState('')
-  const [colorFilter, setColorFilter] = useState('')
+  const [colorFamilyFilter, setColorFamilyFilter] = useState('')
   const [fiberFilter, setFiberFilter] = useState('')
   const [weightFilter, setWeightFilter] = useState('')
   const [storageFilter, setStorageFilter] = useState('')
@@ -177,12 +202,6 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
     [entries],
   )
 
-  const colors = useMemo(
-    () =>
-      [...new Set(entries.map((entry) => entry.color).filter(Boolean))].sort(),
-    [entries],
-  )
-
   const fiberNames = useMemo(
     () =>
       [
@@ -225,6 +244,10 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
     const filtered = entries.filter((entry) => {
       const entryFibers = fibersByEntry.get(entry.id) ?? []
 
+      const colorFamilyLabel =
+        colorFamilies.find((family) => family.value === entry.color_family)
+          ?.label ?? ''
+
       const matchesSearch =
         !normalizedSearch ||
         [
@@ -232,6 +255,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
           entry.product_name,
           entry.brand,
           entry.color,
+          colorFamilyLabel,
           entry.color_number,
           entry.barcode,
           entry.dye_lot,
@@ -245,7 +269,8 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
 
       const matchesCategory =
         !categoryFilter || entry.category === categoryFilter
-      const matchesColor = !colorFilter || entry.color === colorFilter
+      const matchesColorFamily =
+        !colorFamilyFilter || entry.color_family === colorFamilyFilter
       const matchesFiber =
         !fiberFilter ||
         entryFibers.some(
@@ -264,7 +289,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
       return (
         matchesSearch &&
         matchesCategory &&
-        matchesColor &&
+        matchesColorFamily &&
         matchesFiber &&
         matchesWeight &&
         matchesStorage
@@ -297,7 +322,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
     fibersByEntry,
     search,
     categoryFilter,
-    colorFilter,
+    colorFamilyFilter,
     fiberFilter,
     weightFilter,
     storageFilter,
@@ -306,7 +331,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
 
   const hasActiveFilters = Boolean(
     categoryFilter ||
-    colorFilter ||
+    colorFamilyFilter ||
     fiberFilter ||
     weightFilter ||
     storageFilter,
@@ -314,7 +339,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
 
   function clearFilters() {
     setCategoryFilter('')
-    setColorFilter('')
+    setColorFamilyFilter('')
     setFiberFilter('')
     setWeightFilter('')
     setStorageFilter('')
@@ -478,14 +503,34 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
         <article className="stash-card" key={entry.id}>
           <div className="stash-card-color" aria-hidden="true" />
           <div className="stash-card-content">
-            <p className="stash-entry-category">{titleCase(entry.category)}</p>
-            <h2>{entry.product_name}</h2>
-            {entry.brand && <p className="stash-entry-brand">{entry.brand}</p>}
-            <p className="stash-entry-color">{entry.color}</p>
-            {entry.color_number && (
-              <p className="stash-entry-muted">Color #{entry.color_number}</p>
-            )}
-            {renderEntryDetails(entry)}
+            <button
+              className="stash-entry-open stash-entry-open-card"
+              type="button"
+              onClick={() => onViewSupply(entry.id)}
+              aria-label={`View details for ${entry.product_name}`}
+            >
+              <p className="stash-entry-category">
+                {titleCase(entry.category)}
+              </p>
+              <h2>
+                <button
+                  className="stash-entry-open"
+                  type="button"
+                  onClick={() => onViewSupply(entry.id)}
+                  aria-label={`View details for ${entry.product_name}`}
+                >
+                  {entry.product_name}
+                </button>
+              </h2>
+              {entry.brand && (
+                <p className="stash-entry-brand">{entry.brand}</p>
+              )}
+              <p className="stash-entry-color">{entry.color}</p>
+              {entry.color_number && (
+                <p className="stash-entry-muted">Color #{entry.color_number}</p>
+              )}
+              {renderEntryDetails(entry)}
+            </button>
             <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
             {renderEntryActions(entry)}
           </div>
@@ -498,11 +543,25 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
         className={`stash-row ${view === 'detailed_list' ? 'stash-row-detailed' : ''}`}
         key={entry.id}
       >
-        <div className="stash-row-main">
+        <button
+          className="stash-row-main stash-entry-open"
+          type="button"
+          onClick={() => onViewSupply(entry.id)}
+          aria-label={`View details for ${entry.product_name}`}
+        >
           <div className="stash-row-color" aria-hidden="true" />
           <div className="stash-row-copy">
             <p className="stash-entry-category">{titleCase(entry.category)}</p>
-            <h2>{entry.product_name}</h2>
+            <h2>
+              <button
+                className="stash-entry-open"
+                type="button"
+                onClick={() => onViewSupply(entry.id)}
+                aria-label={`View details for ${entry.product_name}`}
+              >
+                {entry.product_name}
+              </button>
+            </h2>
             {entry.brand && <p className="stash-entry-brand">{entry.brand}</p>}
             <p className="stash-entry-color">
               {entry.color}
@@ -510,7 +569,7 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
             </p>
             {view === 'detailed_list' && renderEntryDetails(entry)}
           </div>
-        </div>
+        </button>
 
         <div className="stash-row-trailing">
           <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
@@ -645,15 +704,15 @@ function MyStash({ onBack, onAddSupply, onEditSupply }: MyStashProps) {
               </label>
 
               <label>
-                Color
+                Color Family
                 <select
-                  value={colorFilter}
-                  onChange={(event) => setColorFilter(event.target.value)}
+                  value={colorFamilyFilter}
+                  onChange={(event) => setColorFamilyFilter(event.target.value)}
                 >
-                  <option value="">All colors</option>
-                  {colors.map((color) => (
-                    <option value={color} key={color}>
-                      {color}
+                  <option value="">All color families</option>
+                  {colorFamilies.map((family) => (
+                    <option value={family.value} key={family.value}>
+                      {family.label}
                     </option>
                   ))}
                 </select>

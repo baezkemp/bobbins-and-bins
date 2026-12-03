@@ -855,3 +855,26 @@
     width: 100%;
   }
 }
+
+.stash-entry-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stash-entry-open:hover {
+  color: var(--terracotta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stash-entry-open:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--sage);
+  outline-offset: 4px;
+}

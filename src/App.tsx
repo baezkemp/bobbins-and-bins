@@ -16,9 +16,10 @@ import CheckEmail from './pages/CheckEmail'
 import Dashboard from './pages/Dashboard'
 import MyStash from './pages/MyStash'
 import AddSupply from './pages/AddSupply'
+import SupplyDetails from './pages/SupplyDetails'
 import './App.css'
 
-type ReturnPage = 'app' | 'my-stash'
+type ReturnPage = 'app' | 'my-stash' | 'supply-details'
 
 type AddSupplyRouteState = {
   returnTo?: ReturnPage
@@ -91,13 +92,19 @@ function AppRoutes() {
     navigate('/add-supply', { state: { returnTo } })
   }
 
-  function openEditSupply(entryId: string) {
+  function openEditSupply(entryId: string, returnTo: ReturnPage = 'my-stash') {
     setAddSupplyNotice('')
     navigate('/add-supply', {
       state: {
-        returnTo: 'my-stash',
+        returnTo,
         entryId,
       } satisfies AddSupplyRouteState,
+    })
+  }
+
+  function openSupplyDetails(entryId: string) {
+    navigate(`/supply/${entryId}`, {
+      state: { returnTo: location.pathname },
     })
   }
 
@@ -272,7 +279,13 @@ function AppRoutes() {
 
   const addSupplyState = location.state as AddSupplyRouteState | null
   const addSupplyReturnTo: ReturnPage =
-    addSupplyState?.returnTo === 'my-stash' ? 'my-stash' : 'app'
+    addSupplyState?.returnTo === 'my-stash'
+      ? 'my-stash'
+      : addSupplyState?.returnTo === 'supply-details'
+        ? 'supply-details'
+        : 'app'
+  const detailsRouteState = location.state as { returnTo?: string } | null
+  const detailsReturnTo = detailsRouteState?.returnTo || '/my-stash'
   const editingEntryId = addSupplyState?.entryId
 
   return (
@@ -392,6 +405,21 @@ function AppRoutes() {
               onBack={() => navigate('/app')}
               onAddSupply={() => openAddSupply('my-stash')}
               onEditSupply={openEditSupply}
+              onViewSupply={openSupplyDetails}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/supply/:entryId"
+        element={
+          session ? (
+            <SupplyDetails
+              onBack={() => navigate(detailsReturnTo)}
+              onEdit={(entryId) => openEditSupply(entryId, 'supply-details')}
             />
           ) : (
             <Navigate to="/" replace />
@@ -405,14 +433,23 @@ function AppRoutes() {
           session ? (
             <AddSupply
               entryId={editingEntryId}
-              onBack={() =>
-                navigate(
-                  addSupplyReturnTo === 'my-stash' ? '/my-stash' : '/app',
-                )
-              }
+              onBack={() => {
+                if (addSupplyReturnTo === 'supply-details' && editingEntryId) {
+                  navigate(`/supply/${editingEntryId}`)
+                } else {
+                  navigate(
+                    addSupplyReturnTo === 'my-stash' ? '/my-stash' : '/app',
+                  )
+                }
+              }}
               onSaved={() => {
                 setAddSupplyNotice('')
-                navigate('/my-stash')
+
+                if (addSupplyReturnTo === 'supply-details' && editingEntryId) {
+                  navigate(`/supply/${editingEntryId}`)
+                } else {
+                  navigate('/my-stash')
+                }
               }}
               notice={addSupplyNotice}
             />

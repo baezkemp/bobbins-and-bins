@@ -29,6 +29,24 @@ const categories = [
   { value: 'sewing_thread', label: 'Sewing Thread' },
 ]
 
+const colorFamilies = [
+  { value: 'red', label: 'Red' },
+  { value: 'orange', label: 'Orange' },
+  { value: 'yellow', label: 'Yellow' },
+  { value: 'green', label: 'Green' },
+  { value: 'blue', label: 'Blue' },
+  { value: 'purple', label: 'Purple' },
+  { value: 'pink', label: 'Pink' },
+  { value: 'brown', label: 'Brown' },
+  { value: 'black', label: 'Black' },
+  { value: 'white_cream', label: 'White / Cream' },
+  { value: 'gray', label: 'Gray' },
+  { value: 'metallic', label: 'Metallic' },
+  { value: 'multicolor', label: 'Multicolor' },
+  { value: 'natural_undyed', label: 'Natural / Undyed' },
+  { value: 'other_unclassified', label: 'Other / Unclassified' },
+]
+
 const quantityUnits = [
   'units',
   'skeins',
@@ -48,6 +66,7 @@ function AddSupply({ onBack, onSaved, notice, entryId }: AddSupplyProps) {
   const [productName, setProductName] = useState('')
   const [brand, setBrand] = useState('')
   const [color, setColor] = useState('')
+  const [colorFamily, setColorFamily] = useState('other_unclassified')
   const [colorNumber, setColorNumber] = useState('')
   const [barcode, setBarcode] = useState('')
   const [quantity, setQuantity] = useState('1')
@@ -105,6 +124,7 @@ function AddSupply({ onBack, onSaved, notice, entryId }: AddSupplyProps) {
         setProductName(entry.product_name ?? '')
         setBrand(entry.brand ?? '')
         setColor(entry.color ?? '')
+        setColorFamily(entry.color_family ?? 'other_unclassified')
         setColorNumber(entry.color_number ?? '')
         setBarcode(entry.barcode ?? '')
         setQuantity(String(entry.quantity ?? 1))
@@ -272,6 +292,7 @@ function AddSupply({ onBack, onSaved, notice, entryId }: AddSupplyProps) {
         product_name: productName.trim(),
         brand: brand.trim() || null,
         color: color.trim(),
+        color_family: colorFamily,
         color_number: colorNumber.trim() || null,
         barcode: barcode.trim() || null,
         quantity: Number(quantity),
@@ -579,6 +600,21 @@ function AddSupply({ onBack, onSaved, notice, entryId }: AddSupplyProps) {
                     {errors.color}
                   </p>
                 )}
+              </div>
+
+              <div className="add-supply-field">
+                <label htmlFor="supply-color-family">Color Family</label>
+                <select
+                  id="supply-color-family"
+                  value={colorFamily}
+                  onChange={(event) => setColorFamily(event.target.value)}
+                >
+                  {colorFamilies.map((family) => (
+                    <option value={family.value} key={family.value}>
+                      {family.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="add-supply-field">
