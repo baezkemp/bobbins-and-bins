@@ -14,12 +14,13 @@ import SignIn from './pages/SignIn'
 import CreateAccount from './pages/CreateAccount'
 import CheckEmail from './pages/CheckEmail'
 import Dashboard from './pages/Dashboard'
+import FindInMyStash from './pages/FindInMyStash'
 import MyStash from './pages/MyStash'
 import AddSupply from './pages/AddSupply'
 import SupplyDetails from './pages/SupplyDetails'
 import './App.css'
 
-type ReturnPage = 'app' | 'my-stash' | 'supply-details'
+type ReturnPage = 'app' | 'my-stash' | 'find' | 'supply-details'
 
 type AddSupplyRouteState = {
   returnTo?: ReturnPage
@@ -104,7 +105,7 @@ function AppRoutes() {
 
   function openSupplyDetails(entryId: string) {
     navigate(`/supply/${entryId}`, {
-      state: { returnTo: location.pathname },
+      state: { returnTo: location.pathname + location.search },
     })
   }
 
@@ -281,9 +282,11 @@ function AppRoutes() {
   const addSupplyReturnTo: ReturnPage =
     addSupplyState?.returnTo === 'my-stash'
       ? 'my-stash'
-      : addSupplyState?.returnTo === 'supply-details'
-        ? 'supply-details'
-        : 'app'
+      : addSupplyState?.returnTo === 'find'
+        ? 'find'
+        : addSupplyState?.returnTo === 'supply-details'
+          ? 'supply-details'
+          : 'app'
   const detailsRouteState = location.state as { returnTo?: string } | null
   const detailsReturnTo = detailsRouteState?.returnTo || '/my-stash'
   const editingEntryId = addSupplyState?.entryId
@@ -380,6 +383,7 @@ function AppRoutes() {
                 navigate('/my-stash')
               }}
               onAddSupply={() => openAddSupply('app')}
+              onFind={() => navigate('/find')}
               onScanSupply={() =>
                 openAddSupply(
                   'app',
@@ -404,7 +408,24 @@ function AppRoutes() {
             <MyStash
               onBack={() => navigate('/app')}
               onAddSupply={() => openAddSupply('my-stash')}
+              onFind={() => navigate('/find')}
               onEditSupply={openEditSupply}
+              onViewSupply={openSupplyDetails}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/find"
+        element={
+          session ? (
+            <FindInMyStash
+              onBack={() => navigate('/app')}
+              onAddSupply={() => openAddSupply('find')}
+              onOpenStash={() => navigate('/my-stash')}
               onViewSupply={openSupplyDetails}
             />
           ) : (
@@ -448,7 +469,13 @@ function AppRoutes() {
                 if (addSupplyReturnTo === 'supply-details' && editingEntryId) {
                   navigate(`/supply/${editingEntryId}`)
                 } else {
-                  navigate('/my-stash')
+                  navigate(
+                    addSupplyReturnTo === 'my-stash'
+                      ? '/my-stash'
+                      : addSupplyReturnTo === 'find'
+                        ? '/find'
+                        : '/app',
+                  )
                 }
               }}
               notice={addSupplyNotice}

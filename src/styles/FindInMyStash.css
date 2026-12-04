@@ -1,0 +1,385 @@
+.find-page {
+  min-height: 100vh;
+  padding: 16px 24px 24px;
+  background: var(--cream);
+  color: var(--charcoal);
+}
+
+.find-shell {
+  width: min(100%, 850px);
+  margin: 0 auto;
+}
+
+.find-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  margin-bottom: 20px;
+}
+
+.find-back-button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.find-back-button span {
+  margin-right: 6px;
+  color: var(--terracotta);
+}
+
+.find-brand {
+  text-align: center;
+}
+
+.find-brand-name {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.find-brand-tagline {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.find-header-spacer {
+  width: 70px;
+}
+
+.find-heading {
+  max-width: 650px;
+  margin-bottom: 16px;
+}
+
+.find-eyebrow {
+  margin: 0 0 7px;
+  color: var(--terracotta);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.find-heading h1 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+.find-heading > p:last-child {
+  max-width: 580px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.find-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(81 72 63 / 5%);
+}
+
+.find-category {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--charcoal);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.find-category select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  font-weight: 400;
+}
+
+.find-submit-button,
+.find-secondary-button {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.find-submit-button {
+  border: 1px solid var(--terracotta);
+  background: var(--terracotta);
+  color: var(--white);
+  box-shadow: 0 5px 14px rgb(81 72 63 / 10%);
+}
+
+.find-secondary-button {
+  border: 1px solid var(--terracotta);
+  background: transparent;
+  color: var(--terracotta);
+}
+
+.find-state,
+.find-empty-state,
+.find-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  margin-top: 16px;
+  padding: 20px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--white);
+  text-align: center;
+}
+
+.find-state p,
+.find-empty-state > p,
+.find-prompt p {
+  max-width: 480px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.find-spinner {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 14px;
+  border: 3px solid var(--border);
+  border-top-color: var(--terracotta);
+  border-radius: 50%;
+  animation: find-spin 800ms linear infinite;
+}
+
+@keyframes find-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.find-error h2,
+.find-empty-state h2 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 1.7rem;
+}
+
+.find-empty-basket {
+  margin-bottom: 14px;
+  font-size: 4rem;
+  line-height: 1.2;
+}
+
+.find-try-again {
+  margin-bottom: 0;
+  font-size: 0.84rem !important;
+}
+
+.find-results {
+  margin-top: 32px;
+}
+
+.find-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.find-results-heading h2 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 1.35rem;
+}
+
+.find-results-heading span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.find-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.find-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 19px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.find-result-copy {
+  min-width: 0;
+}
+
+.find-result-category {
+  margin: 0 0 4px;
+  color: var(--terracotta);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.find-result-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  font-family: var(--heading-font);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.find-result-name:hover {
+  color: var(--terracotta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.find-result-brand,
+.find-result-color {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.find-result-color {
+  color: var(--charcoal);
+  font-weight: 600;
+}
+
+.find-result-color-family {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.find-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.find-result-quantity {
+  flex: 0 0 auto;
+  color: var(--charcoal);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.find-prompt > span {
+  color: var(--sage);
+  font-size: 3rem;
+}
+
+.find-prompt p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 650px) {
+  .find-page {
+    padding: 12px 16px 90px;
+  }
+
+  .find-header {
+    min-height: 42px;
+    margin-bottom: 16px;
+  }
+
+  .find-header-spacer {
+    width: 42px;
+  }
+
+  .find-brand-name {
+    font-size: 1.15rem;
+  }
+
+  .find-brand-tagline {
+    font-size: 0.64rem;
+  }
+
+  .find-form {
+    padding: 16px;
+  }
+
+  .find-result {
+    align-items: flex-start;
+    padding: 16px 14px;
+  }
+
+  .find-result-name {
+    font-size: 1rem;
+  }
+
+  .find-result-quantity {
+    font-size: 0.8rem;
+  }
+  .find-empty-state {
+    min-height: auto;
+    margin-top: 16px;
+    padding: 16px 14px;
+  }
+
+  .find-empty-basket {
+    margin-bottom: 6px;
+    font-size: 3rem;
+  }
+
+  .find-empty-state h2 {
+    font-size: 1.35rem;
+  }
+
+  .find-empty-state > p {
+    margin: 6px 0 12px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .find-empty-state .find-secondary-button {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .find-spinner {
+    animation: none;
+  }
+}

@@ -1,4 +1,3 @@
-
 import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
 import '../styles/Dashboard.css'
@@ -6,6 +5,7 @@ import '../styles/Dashboard.css'
 interface DashboardProps {
   onOpenStash: () => void
   onAddSupply: () => void
+  onFind: () => void
   onScanSupply: () => void
   onNotice: (notice: string) => void
   onSignOut: () => void
@@ -67,6 +67,7 @@ function DashboardIcon({ name }: { name: DashboardIconName }) {
 function Dashboard({
   onOpenStash,
   onAddSupply,
+  onFind,
   onScanSupply,
   onNotice,
   onSignOut,
@@ -105,7 +106,7 @@ function Dashboard({
     },
   ]
 
-  function handleAction(icon: DashboardIconName, title: string) {
+  function handleAction(icon: DashboardIconName) {
     switch (icon) {
       case 'stash':
         onOpenStash()
@@ -117,7 +118,7 @@ function Dashboard({
         onScanSupply()
         break
       case 'find':
-        onNotice(`${title} will be available as we build the stash tools.`)
+        onFind()
         break
     }
   }
@@ -144,7 +145,7 @@ function Dashboard({
               className={`dashboard-card dashboard-card-${action.color}`}
               key={action.title}
               type="button"
-              onClick={() => handleAction(action.icon, action.title)}
+              onClick={() => handleAction(action.icon)}
             >
               <span className="dashboard-card-icon">
                 <DashboardIcon name={action.icon} />
@@ -187,7 +188,7 @@ function Dashboard({
         onOpenHome={() => onNotice('You are on Home.')}
         onOpenStash={onOpenStash}
         onAdd={onAddSupply}
-        onFind={() => onNotice('Find in My Stash is coming next.')}
+        onFind={onFind}
       />
     </main>
   )

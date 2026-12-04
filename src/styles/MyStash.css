@@ -135,37 +135,6 @@
   margin-bottom: 20px;
 }
 
-.stash-search {
-  display: flex;
-  align-items: center;
-  min-height: 50px;
-  padding: 0 15px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--white);
-  color: var(--muted);
-}
-
-.stash-search > span {
-  margin-right: 10px;
-  font-size: 1.45rem;
-}
-
-.stash-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--charcoal);
-  font: inherit;
-  font-size: 0.95rem;
-}
-
-.stash-search input::placeholder {
-  color: #a69c90;
-}
-
 .stash-clear-search {
   border: 0;
   background: transparent;
@@ -322,6 +291,140 @@
   border: 1px solid var(--border);
   border-radius: 13px;
   background: var(--white);
+}
+
+/* Compact Simple List rows */
+
+.stash-row-simple {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 11px 16px;
+}
+
+.stash-simple-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
+}
+
+.stash-simple-topline .stash-entry-category {
+  margin: 0;
+  font-size: 0.65rem;
+}
+
+.stash-simple-details {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stash-simple-product {
+  display: flex;
+  align-items: baseline;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  min-width: 0;
+}
+
+.stash-simple-product-name {
+  font-family: var(--heading-font);
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.stash-simple-brand {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.stash-simple-color {
+  flex: 0 1 auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.stash-simple-quantity {
+  flex: 0 0 auto;
+  color: var(--charcoal);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Simple List actions menu */
+
+.stash-row-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.stash-row-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--charcoal);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stash-row-menu-trigger:hover,
+.stash-row-menu-trigger:focus-visible {
+  background: var(--cream);
+}
+
+.stash-row-menu-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 165px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(81 72 63 / 14%);
+}
+
+.stash-row-menu-dropdown button {
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stash-row-menu-dropdown button:hover,
+.stash-row-menu-dropdown button:focus-visible {
+  background: var(--cream);
+}
+
+.stash-row-menu-dropdown .stash-row-menu-remove {
+  color: #a34f45;
 }
 
 .stash-row-main {
@@ -711,6 +814,10 @@
   color: var(--terracotta);
 }
 
+.stash-entry-action-add {
+  color: var(--sage);
+}
+
 .stash-entry-action-delete {
   color: #a34f45;
 }
@@ -828,6 +935,145 @@
 .stash-delete-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Add Quantity dialog */
+
+.stash-quantity-dialog {
+  width: min(100%, 460px);
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 18px 55px rgb(40 34 29 / 22%);
+}
+
+.stash-quantity-dialog h2 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 1.65rem;
+  text-align: center;
+}
+
+.stash-quantity-name {
+  margin: 10px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stash-quantity-dye-lot {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.stash-quantity-input-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stash-quantity-input-label input {
+  width: 95px;
+  min-height: 42px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  text-align: center;
+}
+
+.stash-quantity-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.stash-quantity-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--cream);
+}
+
+.stash-quantity-summary-new {
+  border-color: var(--sage);
+  background: rgb(168 180 154 / 20%);
+}
+
+.stash-quantity-summary-card span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.stash-quantity-summary-card span strong {
+  font-size: 0.78rem;
+}
+
+.stash-quantity-summary-card small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.stash-quantity-summary-card > strong {
+  font-size: 1.15rem;
+}
+
+.stash-quantity-error {
+  margin: 14px 0 0;
+  color: #a34f45;
+  font-size: 0.85rem;
+}
+
+.stash-quantity-confirm {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--charcoal);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stash-quantity-dialog button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .stash-quantity-dialog {
+    padding: 25px 20px;
+  }
+
+  .stash-quantity-summary {
+    gap: 7px;
+  }
+
+  .stash-quantity-summary-card {
+    padding: 11px 8px;
+  }
+
+  .stash-quantity-summary-card span strong {
+    font-size: 0.72rem;
+  }
 }
 
 @media (max-width: 650px) {

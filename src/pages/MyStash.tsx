@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../services/supabase'
 import BottomNav from '../components/layout/BottomNav'
 import LoadingState from '../components/shared/LoadingState'
+import SearchInput from '../components/shared/SearchInput'
 import '../styles/MyStash.css'
 
 type StashEntry = {
@@ -43,6 +44,7 @@ type SortOption =
 type MyStashProps = {
   onBack: () => void
   onAddSupply: () => void
+  onFind: () => void
   onEditSupply: (entryId: string) => void
   onViewSupply: (entryID: string) => void
 }
@@ -91,6 +93,7 @@ function MyStash({
   onBack,
   onAddSupply,
   onEditSupply,
+  onFind,
   onViewSupply,
 }: MyStashProps) {
   const [entries, setEntries] = useState<StashEntry[]>([])
@@ -109,6 +112,12 @@ function MyStash({
   const [entryToDelete, setEntryToDelete] = useState<StashEntry | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [openMenuEntryId, setOpenMenuEntryId] = useState<string | null>(null)
+  const [entryToAddQuantity, setEntryToAddQuantity] =
+    useState<StashEntry | null>(null)
+  const [quantityToAdd, setQuantityToAdd] = useState('1')
+  const [isAddingQuantity, setIsAddingQuantity] = useState(false)
+  const [quantityError, setQuantityError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -456,6 +465,65 @@ function MyStash({
     }
   }
 
+  function openAddQuantity(entry: StashEntry) {
+    setOpenMenuEntryId(null)
+    setQuantityToAdd('1')
+    setQuantityError('')
+    setEntryToAddQuantity(entry)
+  }
+
+  function closeAddQuantity() {
+    if (isAddingQuantity) return
+
+    setEntryToAddQuantity(null)
+    setQuantityError('')
+  }
+
+  async function confirmAddQuantity() {
+    if (!entryToAddQuantity || isAddingQuantity) return
+
+    const amount = Number(quantityToAdd)
+
+    if (!Number.isInteger(amount) || amount < 1) {
+      setQuantityError('Enter a whole number of at least 1.')
+      return
+    }
+
+    setIsAddingQuantity(true)
+    setQuantityError('')
+
+    const newQuantity = entryToAddQuantity.quantity + amount
+
+    try {
+      const { error } = await supabase
+        .from('stash_entries')
+        .update({ quantity: newQuantity })
+        .eq('id', entryToAddQuantity.id)
+
+      if (error) throw error
+
+      setEntries((current) =>
+        current.map((entry) =>
+          entry.id === entryToAddQuantity.id
+            ? { ...entry, quantity: newQuantity }
+            : entry,
+        ),
+      )
+
+      setEntryToAddQuantity(null)
+    } catch (error: unknown) {
+      console.error('Could not update supply quantity:', error)
+
+      setQuantityError(
+        error instanceof Error
+          ? error.message
+          : 'We could not update the quantity. Please try again.',
+      )
+    } finally {
+      setIsAddingQuantity(false)
+    }
+  }
+
   function renderEntryActions(entry: StashEntry) {
     return (
       <div className="stash-entry-actions">
@@ -468,6 +536,14 @@ function MyStash({
           Edit
         </button>
         <button
+          className="stash-entry-action stash-entry-action-add"
+          type="button"
+          onClick={() => openAddQuantity(entry)}
+          aria-label={`Add quantity to ${entry.product_name}`}
+        >
+          Add Qty
+        </button>
+        <button
           className="stash-entry-action stash-entry-action-delete"
           type="button"
           onClick={() => openDeleteConfirmation(entry)}
@@ -475,6 +551,53 @@ function MyStash({
         >
           Delete
         </button>
+      </div>
+    )
+  }
+
+  function renderSimpleListMenu(entry: StashEntry) {
+    const isOpen = openMenuEntryId === entry.id
+
+    return (
+      <div className="stash-row-menu">
+        <button
+          type="button"
+          className="stash-row-menu-trigger"
+          aria-label={`Actions for ${entry.product_name}`}
+          aria-expanded={isOpen}
+          onClick={() => setOpenMenuEntryId(isOpen ? null : entry.id)}
+        >
+          ⋯
+        </button>
+
+        {isOpen && (
+          <div className="stash-row-menu-dropdown">
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenuEntryId(null)
+                onEditSupply(entry.id)
+              }}
+            >
+              Edit Supply
+            </button>
+
+            <button type="button" onClick={() => openAddQuantity(entry)}>
+              Add Quantity
+            </button>
+
+            <button
+              type="button"
+              className="stash-row-menu-remove"
+              onClick={() => {
+                setOpenMenuEntryId(null)
+                openDeleteConfirmation(entry)
+              }}
+            >
+              Remove Entry
+            </button>
+          </div>
+        )}
       </div>
     )
   }
@@ -538,11 +661,43 @@ function MyStash({
       )
     }
 
+    if (view === 'simple_list') {
+      return (
+        <article className="stash-row stash-row-simple" key={entry.id}>
+          <div className="stash-simple-topline">
+            <p className="stash-entry-category">{titleCase(entry.category)}</p>
+
+            {renderSimpleListMenu(entry)}
+          </div>
+
+          <button
+            className="stash-simple-details stash-entry-open"
+            type="button"
+            onClick={() => onViewSupply(entry.id)}
+            aria-label={`View details for ${entry.product_name}`}
+          >
+            <span className="stash-simple-product">
+              <span className="stash-simple-product-name">
+                {entry.product_name}
+              </span>
+
+              {entry.brand && (
+                <span className="stash-simple-brand">{entry.brand}</span>
+              )}
+            </span>
+
+            <span className="stash-simple-color">{entry.color}</span>
+
+            <span className="stash-simple-quantity">
+              {quantityLabel(entry)}
+            </span>
+          </button>
+        </article>
+      )
+    }
+
     return (
-      <article
-        className={`stash-row ${view === 'detailed_list' ? 'stash-row-detailed' : ''}`}
-        key={entry.id}
-      >
+      <article className="stash-row stash-row-detailed" key={entry.id}>
         <button
           className="stash-row-main stash-entry-open"
           type="button"
@@ -552,22 +707,13 @@ function MyStash({
           <div className="stash-row-color" aria-hidden="true" />
           <div className="stash-row-copy">
             <p className="stash-entry-category">{titleCase(entry.category)}</p>
-            <h2>
-              <button
-                className="stash-entry-open"
-                type="button"
-                onClick={() => onViewSupply(entry.id)}
-                aria-label={`View details for ${entry.product_name}`}
-              >
-                {entry.product_name}
-              </button>
-            </h2>
+            <h2>{entry.product_name}</h2>
             {entry.brand && <p className="stash-entry-brand">{entry.brand}</p>}
             <p className="stash-entry-color">
               {entry.color}
               {entry.color_number ? ` · #${entry.color_number}` : ''}
             </p>
-            {view === 'detailed_list' && renderEntryDetails(entry)}
+            {renderEntryDetails(entry)}
           </div>
         </button>
 
@@ -613,26 +759,12 @@ function MyStash({
         </section>
 
         <section className="stash-toolbar" aria-label="Stash tools">
-          <label className="stash-search">
-            <span aria-hidden="true">⌕</span>
-            <input
-              type="search"
-              placeholder="Search your stash..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-label="Search your stash"
-            />
-            {search && (
-              <button
-                type="button"
-                className="stash-clear-search"
-                aria-label="Clear search"
-                onClick={() => setSearch('')}
-              >
-                ×
-              </button>
-            )}
-          </label>
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Search your stash..."
+            ariaLabel="Search your stash"
+          />
 
           <div className="stash-toolbar-controls">
             <button
@@ -854,6 +986,91 @@ function MyStash({
         )}
       </div>
 
+      {entryToAddQuantity && (
+        <div className="stash-dialog-backdrop">
+          <section
+            className="stash-quantity-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stash-quantity-title"
+          >
+            <h2 id="stash-quantity-title">Add Quantity</h2>
+
+            <p className="stash-quantity-name">
+              {entryToAddQuantity.product_name}
+            </p>
+
+            {entryToAddQuantity.dye_lot && (
+              <p className="stash-quantity-dye-lot">
+                Dye lot: {entryToAddQuantity.dye_lot}
+              </p>
+            )}
+
+            <label className="stash-quantity-input-label">
+              How many are you adding?
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={quantityToAdd}
+                onChange={(event) => setQuantityToAdd(event.target.value)}
+                disabled={isAddingQuantity}
+              />
+            </label>
+
+            <div className="stash-quantity-summary">
+              <div className="stash-quantity-summary-card">
+                <span>
+                  <strong>Current quantity</strong>
+                  <small>{entryToAddQuantity.quantity_unit ?? 'units'}</small>
+                </span>
+                <strong>{entryToAddQuantity.quantity}</strong>
+              </div>
+
+              <div className="stash-quantity-summary-card stash-quantity-summary-new">
+                <span>
+                  <strong>New quantity</strong>
+                  <small>{entryToAddQuantity.quantity_unit ?? 'units'}</small>
+                </span>
+                <strong>
+                  {entryToAddQuantity.quantity +
+                    (Number.isInteger(Number(quantityToAdd)) &&
+                    Number(quantityToAdd) > 0
+                      ? Number(quantityToAdd)
+                      : 0)}
+                </strong>
+              </div>
+            </div>
+
+            {quantityError && (
+              <p className="stash-quantity-error" role="alert">
+                {quantityError}
+              </p>
+            )}
+
+            <div className="stash-delete-actions">
+              <button
+                className="stash-delete-cancel"
+                type="button"
+                onClick={closeAddQuantity}
+                disabled={isAddingQuantity}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="stash-quantity-confirm"
+                type="button"
+                onClick={confirmAddQuantity}
+                disabled={isAddingQuantity}
+              >
+                {isAddingQuantity ? 'Saving...' : 'Save Quantity'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
       {entryToDelete && (
         <div className="stash-dialog-backdrop">
           <section
@@ -908,7 +1125,7 @@ function MyStash({
         onOpenHome={onBack}
         onOpenStash={() => {}}
         onAdd={onAddSupply}
-        onFind={onAddSupply}
+        onFind={onFind}
       />
     </main>
   )

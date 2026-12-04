@@ -1,5 +1,4 @@
-
-export type BottomNavPage = 'home' | 'stash'
+export type BottomNavPage = 'home' | 'stash' | 'find'
 
 interface BottomNavProps {
   activePage: BottomNavPage
@@ -43,7 +42,12 @@ function BottomNav({
         Add
       </button>
 
-      <button className="nav-item" type="button" onClick={onFind}>
+      <button
+        className={`nav-item ${activePage === 'find' ? 'nav-item-active' : ''}`}
+        type="button"
+        aria-current={activePage === 'find' ? 'page' : undefined}
+        onClick={onFind}
+      >
         <span aria-hidden="true">⌕</span>
         Find
       </button>
