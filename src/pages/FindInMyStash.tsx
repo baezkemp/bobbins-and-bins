@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../services/supabase'
 import BottomNav from '../components/layout/BottomNav'
+import Header from '../components/layout/Header'
 import LoadingState from '../components/shared/LoadingState'
 import SearchInput from '../components/shared/SearchInput'
 import '../styles/FindInMyStash.css'
@@ -23,6 +24,8 @@ type StashEntry = {
 
 type FindInMyStashProps = {
   onBack: () => void
+  onSettings: () => void
+  notice: string
   onAddSupply: () => void
   onOpenStash: () => void
   onViewSupply: (entryId: string) => void
@@ -55,6 +58,8 @@ const colorFamilies = [
 
 function FindInMyStash({
   onBack,
+  onSettings,
+  notice,
   onAddSupply,
   onOpenStash,
   onViewSupply,
@@ -174,20 +179,12 @@ function FindInMyStash({
   return (
     <main className="find-page">
       <div className="find-shell">
-        <header className="find-header">
-          <button className="find-back-button" type="button" onClick={onBack}>
-            <span aria-hidden="true">←</span> Home
-          </button>
-
-          <div className="find-brand">
-            <p className="find-brand-name">Bobbins &amp; Bins</p>
-            <p className="find-brand-tagline">
-              For every skein, spool &amp; stitch.
-            </p>
-          </div>
-
-          <span className="find-header-spacer" />
-        </header>
+        <Header onBack={onBack} backLabel="Home" onSettings={onSettings} />
+        {notice && (
+          <p className="dashboard-notice" role="status" aria-live="polite">
+            {notice}
+          </p>
+        )}
 
         <section className="find-heading">
           <p className="find-eyebrow">A quick stash check</p>

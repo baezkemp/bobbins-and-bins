@@ -1,12 +1,39 @@
+import { Link } from 'react-router-dom'
+import './Header.css'
 
 interface HeaderProps {
+  onBack?: () => void
+  backLabel?: string
+  backDisabled?: boolean
   onSettings: () => void
 }
 
-function Header({ onSettings }: HeaderProps) {
+function Header({
+  onBack,
+  backLabel = 'Back',
+  backDisabled = false,
+  onSettings,
+}: HeaderProps) {
   return (
-    <header className="dashboard-header">
-      <div className="brand">
+    <header className="app-header">
+      {onBack ? (
+        <button
+          className="app-header-back"
+          type="button"
+          onClick={onBack}
+          disabled={backDisabled}
+        >
+          <span aria-hidden="true">←</span> {backLabel}
+        </button>
+      ) : (
+        <span className="app-header-spacer" />
+      )}
+
+      <Link
+        className="app-header-brand"
+        to="/app"
+        aria-label="Bobbins & Bins home"
+      >
         <div className="brand-mark" aria-hidden="true">
           <span />
           <span />
@@ -15,11 +42,9 @@ function Header({ onSettings }: HeaderProps) {
 
         <div>
           <p className="brand-name">Bobbins &amp; Bins</p>
-          <p className="brand-tagline">
-            For every skein, spool &amp; stitch.
-          </p>
+          <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
         </div>
-      </div>
+      </Link>
 
       <button
         className="settings-button"

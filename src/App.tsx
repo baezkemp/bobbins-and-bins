@@ -407,6 +407,12 @@ function AppRoutes() {
           session ? (
             <MyStash
               onBack={() => navigate('/app')}
+              onSettings={() =>
+                setDashboardNotice(
+                  'Settings will be available in a future step.',
+                )
+              }
+              notice={dashboardNotice}
               onAddSupply={() => openAddSupply('my-stash')}
               onFind={() => navigate('/find')}
               onEditSupply={openEditSupply}
@@ -424,6 +430,12 @@ function AppRoutes() {
           session ? (
             <FindInMyStash
               onBack={() => navigate('/app')}
+              onSettings={() =>
+                setDashboardNotice(
+                  'Settings will be available in a future step.',
+                )
+              }
+              notice={dashboardNotice}
               onAddSupply={() => openAddSupply('find')}
               onOpenStash={() => navigate('/my-stash')}
               onViewSupply={openSupplyDetails}
@@ -441,6 +453,12 @@ function AppRoutes() {
             <SupplyDetails
               onBack={() => navigate(detailsReturnTo)}
               onEdit={(entryId) => openEditSupply(entryId, 'supply-details')}
+              onSettings={() =>
+                setDashboardNotice(
+                  'Settings will be available in a future step.',
+                )
+              }
+              notice={dashboardNotice}
             />
           ) : (
             <Navigate to="/" replace />
@@ -466,19 +484,24 @@ function AppRoutes() {
               onSaved={() => {
                 setAddSupplyNotice('')
 
-                if (addSupplyReturnTo === 'supply-details' && editingEntryId) {
-                  navigate(`/supply/${editingEntryId}`)
+                if (editingEntryId) {
+                  if (addSupplyReturnTo === 'supply-details') {
+                    navigate(`/supply/${editingEntryId}`)
+                  } else if (addSupplyReturnTo === 'find') {
+                    navigate('/find')
+                  } else {
+                    navigate('/my-stash')
+                  }
                 } else {
-                  navigate(
-                    addSupplyReturnTo === 'my-stash'
-                      ? '/my-stash'
-                      : addSupplyReturnTo === 'find'
-                        ? '/find'
-                        : '/app',
-                  )
+                  navigate('/my-stash')
                 }
               }}
               notice={addSupplyNotice}
+              onSettings={() =>
+                setAddSupplyNotice(
+                  'Settings will be available in a future step.',
+                )
+              }
             />
           ) : (
             <Navigate to="/" replace />

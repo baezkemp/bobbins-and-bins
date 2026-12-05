@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../services/supabase'
 import BottomNav from '../components/layout/BottomNav'
+import Header from '../components/layout/Header'
 import LoadingState from '../components/shared/LoadingState'
 import SearchInput from '../components/shared/SearchInput'
 import '../styles/MyStash.css'
@@ -43,6 +44,8 @@ type SortOption =
 
 type MyStashProps = {
   onBack: () => void
+  onSettings: () => void
+  notice: string
   onAddSupply: () => void
   onFind: () => void
   onEditSupply: (entryId: string) => void
@@ -91,6 +94,8 @@ function titleCase(value: string) {
 
 function MyStash({
   onBack,
+  onSettings,
+  notice,
   onAddSupply,
   onEditSupply,
   onFind,
@@ -728,19 +733,12 @@ function MyStash({
   return (
     <main className="stash-page">
       <div className="stash-shell">
-        <header className="stash-header">
-          <button className="stash-back-button" type="button" onClick={onBack}>
-            <span aria-hidden="true">←</span> Home
-          </button>
-          <div className="stash-brand">
-            <p className="stash-brand-name">Bobbins &amp; Bins</p>
-            <p className="stash-brand-tagline">
-              For every skein, spool &amp; stitch.
-            </p>
-          </div>
-          <span className="stash-header-spacer" />
-        </header>
-
+        <Header onBack={onBack} backLabel="Home" onSettings={onSettings} />
+        {notice && (
+          <p className="dashboard-notice" role="status" aria-live="polite">
+            {notice}
+          </p>
+        )}
         <section className="stash-heading">
           <div>
             <p className="stash-eyebrow">Your collection</p>

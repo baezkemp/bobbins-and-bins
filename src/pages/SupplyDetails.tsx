@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../services/supabase'
+import Header from '../components/layout/Header'
 import '../styles/SupplyDetails.css'
 
 type SupplyEntry = {
@@ -34,6 +35,8 @@ type EntryFiber = {
 interface SupplyDetailsProps {
   onBack: () => void
   onEdit: (entryId: string) => void
+  onSettings: () => void
+  notice: string
 }
 
 const categoryLabels: Record<string, string> = {
@@ -61,7 +64,12 @@ const colorFamilyLabels: Record<string, string> = {
   other_unclassified: 'Other / Unclassified',
 }
 
-function SupplyDetails({ onBack, onEdit }: SupplyDetailsProps) {
+function SupplyDetails({
+  onBack,
+  onEdit,
+  onSettings,
+  notice,
+}: SupplyDetailsProps) {
   const { entryId } = useParams<{ entryId: string }>()
   const [entry, setEntry] = useState<SupplyEntry | null>(null)
   const [fibers, setFibers] = useState<EntryFiber[]>([])
@@ -150,6 +158,13 @@ function SupplyDetails({ onBack, onEdit }: SupplyDetailsProps) {
     return (
       <main className="supply-details-page">
         <div className="supply-details-shell">
+          <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
+          {notice && (
+            <p className="dashboard-notice" role="status" aria-live="polite">
+              {notice}
+            </p>
+          )}
+
           <p className="supply-details-status" role="status">
             Gathering your supply details...
           </p>
@@ -162,13 +177,12 @@ function SupplyDetails({ onBack, onEdit }: SupplyDetailsProps) {
     return (
       <main className="supply-details-page">
         <div className="supply-details-shell">
-          <button
-            className="supply-details-back"
-            type="button"
-            onClick={onBack}
-          >
-            ← Back
-          </button>
+          <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
+          {notice && (
+            <p className="dashboard-notice" role="status" aria-live="polite">
+              {notice}
+            </p>
+          )}
           <section className="supply-details-status" role="alert">
             <h1>We couldn't open this supply.</h1>
             <p>
@@ -196,20 +210,12 @@ function SupplyDetails({ onBack, onEdit }: SupplyDetailsProps) {
   return (
     <main className="supply-details-page">
       <div className="supply-details-shell">
-        <header className="supply-details-header">
-          <button
-            className="supply-details-back"
-            type="button"
-            onClick={onBack}
-          >
-            ← Back
-          </button>
-          <div className="supply-details-brand">
-            <p>Bobbins &amp; Bins</p>
-            <span>For every skein, spool &amp; stitch.</span>
-          </div>
-          <span className="supply-details-header-spacer" />
-        </header>
+        <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
+        {notice && (
+          <p className="dashboard-notice" role="status" aria-live="polite">
+            {notice}
+          </p>
+        )}
 
         <section className="supply-details-heading">
           <div className="supply-details-color-mark" aria-hidden="true" />

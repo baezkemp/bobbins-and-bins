@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../services/supabase'
+import Header from '../components/layout/Header'
 import '../styles/AddSupply.css'
 
 interface AddSupplyProps {
   onBack: () => void
   onSaved: () => void
+  onSettings: () => void
   notice?: string
   entryId?: string
 }
@@ -59,7 +61,13 @@ const quantityUnits = [
 const weightUnits = ['oz', 'g', 'lb', 'kg']
 const lengthUnits = ['yd', 'm', 'ft']
 
-function AddSupply({ onBack, onSaved, notice, entryId }: AddSupplyProps) {
+function AddSupply({
+  onBack,
+  onSaved,
+  onSettings,
+  notice,
+  entryId,
+}: AddSupplyProps) {
   const isEditing = Boolean(entryId)
 
   const [category, setCategory] = useState('')
@@ -438,25 +446,12 @@ function AddSupply({ onBack, onSaved, notice, entryId }: AddSupplyProps) {
   return (
     <main className="add-supply-page">
       <div className="add-supply-shell">
-        <header className="add-supply-header">
-          <button
-            className="add-supply-back"
-            type="button"
-            onClick={onBack}
-            disabled={isSaving}
-          >
-            <span aria-hidden="true">←</span> Back
-          </button>
-
-          <div className="add-supply-brand">
-            <p className="add-supply-brand-name">Bobbins &amp; Bins</p>
-            <p className="add-supply-brand-tagline">
-              For every skein, spool &amp; stitch.
-            </p>
-          </div>
-
-          <span className="add-supply-header-spacer" />
-        </header>
+        <Header
+          onBack={onBack}
+          backLabel="Back"
+          backDisabled={isSaving}
+          onSettings={onSettings}
+        />
 
         <section className="add-supply-heading">
           <p className="add-supply-eyebrow">
