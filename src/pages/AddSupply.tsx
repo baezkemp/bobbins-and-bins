@@ -14,6 +14,7 @@ interface AddSupplyProps {
 type FiberInput = {
   id: number
   name: string
+  customName: string
   percentage: string
 }
 
@@ -47,6 +48,23 @@ const colorFamilies = [
   { value: 'multicolor', label: 'Multicolor' },
   { value: 'natural_undyed', label: 'Natural / Undyed' },
   { value: 'other_unclassified', label: 'Other / Unclassified' },
+]
+
+const fiberOptions = [
+  'Acrylic',
+  'Alpaca',
+  'Angora',
+  'Bamboo',
+  'Cashmere',
+  'Cotton',
+  'Linen / Flax',
+  'Mohair',
+  'Nylon / Polyamide',
+  'Polyester',
+  'Rayon',
+  'Silk',
+  'Wool',
+  'Other',
 ]
 
 const quantityUnits = [
@@ -154,7 +172,14 @@ function AddSupply({
         setFibers(
           savedFibers.map((fiber, index) => ({
             id: index + 1,
-            name: fiber.fiber_name,
+            name:
+              fiberOptions.includes(fiber.fiber_name) &&
+              fiber.fiber_name !== 'Other'
+                ? fiber.fiber_name
+                : 'Other',
+            customName: fiberOptions.includes(fiber.fiber_name)
+              ? ''
+              : fiber.fiber_name,
             percentage:
               fiber.percentage === null ? '' : String(fiber.percentage),
           })),
@@ -191,14 +216,14 @@ function AddSupply({
   function addFiber() {
     setFibers((current) => [
       ...current,
-      { id: nextFiberId, name: '', percentage: '' },
+      { id: nextFiberId, name: '', customName: '', percentage: '' },
     ])
     setNextFiberId((current) => current + 1)
   }
 
   function updateFiber(
     id: number,
-    field: 'name' | 'percentage',
+    field: 'name' | 'customName' | 'percentage',
     value: string,
   ) {
     setFibers((current) =>
@@ -240,8 +265,15 @@ function AddSupply({
     }
 
     for (const fiber of fibers) {
-      const hasName = Boolean(fiber.name.trim())
+      const hasName =
+        fiber.name === 'Other'
+          ? Boolean(fiber.customName.trim())
+          : Boolean(fiber.name.trim())
       const hasPercentage = Boolean(fiber.percentage.trim())
+
+      if (fiber.name === 'Other' && !hasName) {
+        nextErrors[`fiber-${fiber.id}`] = 'Enter a custom material name.'
+      }
 
       if (hasPercentage && !hasName) {
         nextErrors[`fiber-${fiber.id}`] =
@@ -261,16 +293,40 @@ function AddSupply({
       }
     }
 
+    const fibersWithNames = fibers.filter((fiber) =>
+      fiber.name === 'Other' ? fiber.customName.trim() : fiber.name.trim(),
+    )
+
+    const allPercentagesEntered = fibersWithNames.every((fiber) =>
+      fiber.percentage.trim(),
+    )
+
+    if (fibersWithNames.length >= 2 && allPercentagesEntered) {
+      const totalPercentage = fibersWithNames.reduce(
+        (total, fiber) => total + Number(fiber.percentage),
+        0,
+      )
+
+      if (Math.abs(totalPercentage - 100) > 0.01) {
+        nextErrors.fiberTotal = `Fiber percentages must add up to 100%. Currently: ${totalPercentage}%.`
+      }
+    }
+
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }
 
   function buildFiberRows(stashEntryId: string): StoredFiber[] {
     return fibers
-      .filter((fiber) => fiber.name.trim())
-      .map((fiber, index) => ({
+      .map((fiber) => ({
+        fiber,
+        fiberName:
+          fiber.name === 'Other' ? fiber.customName.trim() : fiber.name.trim(),
+      }))
+      .filter(({ fiberName }) => fiberName)
+      .map(({ fiber, fiberName }, index) => ({
         stash_entry_id: stashEntryId,
-        fiber_name: fiber.name.trim(),
+        fiber_name: fiberName,
         percentage: fiber.percentage.trim() ? Number(fiber.percentage) : null,
         sort_order: index,
       }))
@@ -566,35 +622,50 @@ function AddSupply({
                   placeholder="e.g. Lion Brand"
                 />
               </div>
+              <div className="add-supply-two-column">
+                <div className="add-supply-field">
+                  <label htmlFor="supply-color">
+                    Color <span>*</span>
+                  </label>
+                  <input
+                    id="supply-color"
+                    type="text"
+                    list="supply-color-suggestions"
+                    value={color}
+                    onChange={(event) => {
+                      setColor(event.target.value)
+                      clearError('color')
+                    }}
+                    placeholder="e.g. Oatmeal, Multicolor, Natural/Undyed"
+                    aria-invalid={Boolean(errors.color)}
+                    aria-describedby={
+                      errors.color ? 'supply-color-error' : undefined
+                    }
+                  />
+                  <datalist id="supply-color-suggestions">
+                    <option value="Multicolor" />
+                    <option value="Natural/Undyed" />
+                  </datalist>
+                  {errors.color && (
+                    <p
+                      id="supply-color-error"
+                      className="add-supply-field-error"
+                    >
+                      {errors.color}
+                    </p>
+                  )}
+                </div>
 
-              <div className="add-supply-field">
-                <label htmlFor="supply-color">
-                  Color <span>*</span>
-                </label>
-                <input
-                  id="supply-color"
-                  type="text"
-                  list="supply-color-suggestions"
-                  value={color}
-                  onChange={(event) => {
-                    setColor(event.target.value)
-                    clearError('color')
-                  }}
-                  placeholder="e.g. Oatmeal, Multicolor, Natural/Undyed"
-                  aria-invalid={Boolean(errors.color)}
-                  aria-describedby={
-                    errors.color ? 'supply-color-error' : undefined
-                  }
-                />
-                <datalist id="supply-color-suggestions">
-                  <option value="Multicolor" />
-                  <option value="Natural/Undyed" />
-                </datalist>
-                {errors.color && (
-                  <p id="supply-color-error" className="add-supply-field-error">
-                    {errors.color}
-                  </p>
-                )}
+                <div className="add-supply-field">
+                  <label htmlFor="supply-color-number">Color Number</label>
+                  <input
+                    id="supply-color-number"
+                    type="text"
+                    value={colorNumber}
+                    onChange={(event) => setColorNumber(event.target.value)}
+                    placeholder="Optional color or shade number"
+                  />
+                </div>
               </div>
 
               <div className="add-supply-field">
@@ -612,16 +683,111 @@ function AddSupply({
                 </select>
               </div>
 
-              <div className="add-supply-field">
-                <label htmlFor="supply-color-number">Color Number</label>
-                <input
-                  id="supply-color-number"
-                  type="text"
-                  value={colorNumber}
-                  onChange={(event) => setColorNumber(event.target.value)}
-                  placeholder="Optional color or shade number"
-                />
-              </div>
+              <section className="add-supply-section">
+                <div className="add-supply-section-heading">
+                  <h2>Material / Fiber Content</h2>
+                  <p>Add fiber details when you know them.</p>
+                </div>
+
+                {fibers.map((fiber) => (
+                  <div className="add-supply-fiber-row" key={fiber.id}>
+                    <div className="add-supply-fiber-material">
+                      <div className="add-supply-field">
+                        <label htmlFor={`fiber-name-${fiber.id}`}>Fiber</label>
+                        <select
+                          id={`fiber-name-${fiber.id}`}
+                          value={fiber.name}
+                          onChange={(event) => {
+                            updateFiber(fiber.id, 'name', event.target.value)
+                            if (event.target.value !== 'Other') {
+                              updateFiber(fiber.id, 'customName', '')
+                            }
+                          }}
+                        >
+                          <option value="">Choose a material</option>
+                          {fiberOptions.map((option) => (
+                            <option value={option} key={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {fiber.name === 'Other' && (
+                        <div className="add-supply-field">
+                          <label htmlFor={`fiber-custom-${fiber.id}`}>
+                            Custom Material
+                          </label>
+                          <input
+                            id={`fiber-custom-${fiber.id}`}
+                            type="text"
+                            value={fiber.customName}
+                            onChange={(event) =>
+                              updateFiber(
+                                fiber.id,
+                                'customName',
+                                event.target.value,
+                              )
+                            }
+                            placeholder="Enter material name"
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div className="add-supply-field add-supply-percentage-field">
+                      <label htmlFor={`fiber-percentage-${fiber.id}`}>
+                        Percentage
+                      </label>
+                      <div className="add-supply-percentage-input">
+                        <input
+                          id={`fiber-percentage-${fiber.id}`}
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="any"
+                          value={fiber.percentage}
+                          onChange={(event) =>
+                            updateFiber(
+                              fiber.id,
+                              'percentage',
+                              event.target.value,
+                            )
+                          }
+                          placeholder="e.g. 80"
+                        />
+                        <span>%</span>
+                      </div>
+                    </div>
+                    <button
+                      className="add-supply-remove-fiber"
+                      type="button"
+                      aria-label={`Remove ${fiber.name || 'fiber'} row`}
+                      onClick={() => removeFiber(fiber.id)}
+                      disabled={isSaving}
+                    >
+                      ×
+                    </button>
+                    {errors[`fiber-${fiber.id}`] && (
+                      <p className="add-supply-field-error fiber-error">
+                        {errors[`fiber-${fiber.id}`]}
+                      </p>
+                    )}
+                  </div>
+                ))}
+
+                {errors.fiberTotal && (
+                  <p className="add-supply-field-error">{errors.fiberTotal}</p>
+                )}
+
+                <button
+                  className="add-supply-add-fiber"
+                  type="button"
+                  onClick={addFiber}
+                  disabled={isSaving}
+                >
+                  ＋ Add Fiber
+                </button>
+              </section>
 
               <div className="add-supply-field">
                 <label htmlFor="supply-barcode">Barcode</label>
@@ -638,8 +804,8 @@ function AddSupply({
 
             <section className="add-supply-section">
               <div className="add-supply-section-heading">
-                <h2>Quantity</h2>
-                <p>How much of this supply do you have?</p>
+                <h2>My Inventory Details</h2>
+                <p>Track how much you have and where you keep it.</p>
               </div>
 
               <div className="add-supply-quantity-row">
@@ -715,11 +881,33 @@ function AddSupply({
                   </select>
                 </div>
               </div>
+
+              <div className="add-supply-field">
+                <label htmlFor="supply-storage">Storage Location</label>
+                <input
+                  id="supply-storage"
+                  type="text"
+                  value={storageLocation}
+                  onChange={(event) => setStorageLocation(event.target.value)}
+                  placeholder="e.g. Blue basket, craft room shelf"
+                />
+              </div>
+
+              <div className="add-supply-field">
+                <label htmlFor="supply-notes">Notes</label>
+                <textarea
+                  id="supply-notes"
+                  rows={3}
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                  placeholder="Anything else you'd like to remember?"
+                />
+              </div>
             </section>
 
             <section className="add-supply-section">
               <div className="add-supply-section-heading">
-                <h2>Product Details</h2>
+                <h2>Specifications</h2>
                 <p>These details are optional.</p>
               </div>
 
@@ -802,99 +990,6 @@ function AddSupply({
                   placeholder="Optional dye lot number"
                 />
               </div>
-
-              <div className="add-supply-field">
-                <label htmlFor="supply-storage">Storage Location</label>
-                <input
-                  id="supply-storage"
-                  type="text"
-                  value={storageLocation}
-                  onChange={(event) => setStorageLocation(event.target.value)}
-                  placeholder="e.g. Blue basket, craft room shelf"
-                />
-              </div>
-
-              <div className="add-supply-field">
-                <label htmlFor="supply-notes">Notes</label>
-                <textarea
-                  id="supply-notes"
-                  rows={3}
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Anything else you'd like to remember?"
-                />
-              </div>
-            </section>
-
-            <section className="add-supply-section">
-              <div className="add-supply-section-heading">
-                <h2>Material / Fiber Content</h2>
-                <p>Add fiber details when you know them.</p>
-              </div>
-
-              {fibers.map((fiber) => (
-                <div className="add-supply-fiber-row" key={fiber.id}>
-                  <div className="add-supply-field">
-                    <label htmlFor={`fiber-name-${fiber.id}`}>Fiber</label>
-                    <input
-                      id={`fiber-name-${fiber.id}`}
-                      type="text"
-                      value={fiber.name}
-                      onChange={(event) =>
-                        updateFiber(fiber.id, 'name', event.target.value)
-                      }
-                      placeholder="e.g. Wool"
-                    />
-                  </div>
-                  <div className="add-supply-field add-supply-percentage-field">
-                    <label htmlFor={`fiber-percentage-${fiber.id}`}>
-                      Percentage
-                    </label>
-                    <div className="add-supply-percentage-input">
-                      <input
-                        id={`fiber-percentage-${fiber.id}`}
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="any"
-                        value={fiber.percentage}
-                        onChange={(event) =>
-                          updateFiber(
-                            fiber.id,
-                            'percentage',
-                            event.target.value,
-                          )
-                        }
-                        placeholder="e.g. 80"
-                      />
-                      <span>%</span>
-                    </div>
-                  </div>
-                  <button
-                    className="add-supply-remove-fiber"
-                    type="button"
-                    aria-label={`Remove ${fiber.name || 'fiber'} row`}
-                    onClick={() => removeFiber(fiber.id)}
-                    disabled={isSaving}
-                  >
-                    ×
-                  </button>
-                  {errors[`fiber-${fiber.id}`] && (
-                    <p className="add-supply-field-error fiber-error">
-                      {errors[`fiber-${fiber.id}`]}
-                    </p>
-                  )}
-                </div>
-              ))}
-
-              <button
-                className="add-supply-add-fiber"
-                type="button"
-                onClick={addFiber}
-                disabled={isSaving}
-              >
-                ＋ Add Fiber
-              </button>
             </section>
 
             {errorMessage && (
