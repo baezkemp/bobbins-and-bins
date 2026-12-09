@@ -18,6 +18,7 @@ import FindInMyStash from './pages/FindInMyStash'
 import MyStash from './pages/MyStash'
 import AddSupply from './pages/AddSupply'
 import SupplyDetails from './pages/SupplyDetails'
+import CategorySetup, { type StashCategory } from './pages/CategorySetup'
 import './App.css'
 
 type ReturnPage = 'app' | 'my-stash' | 'find' | 'supply-details'
@@ -37,6 +38,12 @@ function AppRoutes() {
 
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(false)
+
+  const [categorySetupStatus, setCategorySetupStatus] = useState<
+    'checking' | 'needed' | 'complete' | 'error'
+  >('checking')
+  const [categorySetupError, setCategorySetupError] = useState('')
+  const [isSavingCategories, setIsSavingCategories] = useState(false)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -82,6 +89,116 @@ function AppRoutes() {
       subscription.unsubscribe()
     }
   }, [navigate])
+
+  useEffect(() => {
+    if (!authReady || !session) return
+
+    let cancelled = false
+
+    async function checkCategorySetup() {
+      setCategorySetupStatus('checking')
+      setCategorySetupError('')
+
+      const { data, error } = await supabase
+        .from('user_preferences')
+        .select('user_id')
+        .eq('user_id', session!.user.id)
+        .maybeSingle()
+
+      if (cancelled) return
+
+      if (error) {
+        console.error('Could not check category setup:', error.message)
+        setCategorySetupError(
+          'We could not load your preferences. Please try again.',
+        )
+        setCategorySetupStatus('error')
+        return
+      }
+
+      setCategorySetupStatus(data ? 'complete' : 'needed')
+    }
+
+    void checkCategorySetup()
+
+    return () => {
+      cancelled = true
+    }
+  }, [authReady, session])
+
+  const allStashCategories: StashCategory[] = [
+    'yarn',
+    'embroidery_floss',
+    'crochet_thread',
+    'sewing_thread',
+  ]
+
+  async function saveCategorySetup(selectedCategories: StashCategory[]) {
+    if (!session || selectedCategories.length === 0) return
+
+    setIsSavingCategories(true)
+    setCategorySetupError('')
+
+    try {
+      const userId = session.user.id
+
+      // Save the selected categories.
+      const { error: saveCategoriesError } = await supabase
+        .from('user_stash_categories')
+        .upsert(
+          selectedCategories.map((category) => ({
+            user_id: userId,
+            category,
+          })),
+          { onConflict: 'user_id,category' },
+        )
+
+      if (saveCategoriesError) throw saveCategoriesError
+
+      // Remove any categories the user did not select.
+      const { data: existingCategories, error: loadCategoriesError } =
+        await supabase
+          .from('user_stash_categories')
+          .select('category')
+          .eq('user_id', userId)
+
+      if (loadCategoriesError) throw loadCategoriesError
+
+      const categoriesToRemove = (existingCategories ?? [])
+        .map((item) => item.category as StashCategory)
+        .filter((category) => !selectedCategories.includes(category))
+
+      if (categoriesToRemove.length > 0) {
+        const { error: removeCategoriesError } = await supabase
+          .from('user_stash_categories')
+          .delete()
+          .eq('user_id', userId)
+          .in('category', categoriesToRemove)
+
+        if (removeCategoriesError) throw removeCategoriesError
+      }
+
+      // Create the preferences record to mark setup as complete.
+      const { error: savePreferencesError } = await supabase
+        .from('user_preferences')
+        .upsert({ user_id: userId }, { onConflict: 'user_id' })
+
+      if (savePreferencesError) throw savePreferencesError
+
+      setCategorySetupStatus('complete')
+    } catch (error) {
+      console.error('Could not save category setup:', error)
+      setCategorySetupError(
+        'We could not save your preferences. Please try again.',
+      )
+    } finally {
+      setIsSavingCategories(false)
+    }
+  }
+
+  function skipCategorySetup() {
+    void saveCategorySetup(allStashCategories)
+  }
 
   function openAuth(path: string) {
     setMessage('')
@@ -273,6 +390,38 @@ function AppRoutes() {
 
   if (!authReady) {
     return <p>Loading Bobbins &amp; Bins...</p>
+  }
+
+  if (session && categorySetupStatus === 'checking') {
+    return <p>Loading your preferences...</p>
+  }
+
+  if (session && categorySetupStatus === 'error') {
+    return (
+      <main className="category-setup-page">
+        <section className="category-setup-card">
+          <p role="alert">{categorySetupError}</p>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Try Again
+          </button>
+        </section>
+      </main>
+    )
+  }
+
+  if (session && categorySetupStatus === 'needed') {
+    return (
+      <CategorySetup
+        onSave={saveCategorySetup}
+        onSkip={skipCategorySetup}
+        isSaving={isSavingCategories}
+        errorMessage={categorySetupError}
+      />
+    )
   }
 
   const checkEmailState = location.state as { email?: string } | null
