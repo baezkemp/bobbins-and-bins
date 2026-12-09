@@ -103,6 +103,7 @@ function MyStash({
 }: MyStashProps) {
   const [entries, setEntries] = useState<StashEntry[]>([])
   const [fibers, setFibers] = useState<EntryFiber[]>([])
+  const [enabledCategories, setEnabledCategories] = useState<string[]>([])
   const [search, setSearch] = useState('')
   const [view, setView] = useState<StashView>('simple_list')
   const [sort, setSort] = useState<SortOption>('recently_added')
@@ -130,6 +131,30 @@ function MyStash({
     async function loadStash() {
       setIsLoading(true)
       setErrorMessage('')
+
+      const { data: categoryData, error: categoryError } = await supabase
+        .from('user_stash_categories')
+        .select('category')
+
+      if (categoryError) {
+        if (active) {
+          setErrorMessage(categoryError.message)
+          setIsLoading(false)
+        }
+        return
+      }
+
+      const loadedCategories = (categoryData ?? []).map((item) => item.category)
+
+      if (loadedCategories.length === 0) {
+        if (active) {
+          setErrorMessage(
+            'We could not find your enabled supply categories. Please try again.',
+          )
+          setIsLoading(false)
+        }
+        return
+      }
 
       const { data, error } = await supabase
         .from('stash_entries')
@@ -166,6 +191,7 @@ function MyStash({
       }
 
       if (active) {
+        setEnabledCategories(loadedCategories)
         setEntries(loadedEntries)
         setFibers(loadedFibers)
         setIsLoading(false)
@@ -196,39 +222,53 @@ function MyStash({
     }
   }, [entryToDelete, isDeleting])
 
+  const visibleEntries = useMemo(
+    () => entries.filter((entry) => enabledCategories.includes(entry.category)),
+    [entries, enabledCategories],
+  )
+
+  const visibleEntryIds = useMemo(
+    () => new Set(visibleEntries.map((entry) => entry.id)),
+    [visibleEntries],
+  )
+
+  const visibleFibers = useMemo(
+    () => fibers.filter((fiber) => visibleEntryIds.has(fiber.stash_entry_id)),
+    [fibers, visibleEntryIds],
+  )
+
   const fibersByEntry = useMemo(() => {
     const grouped = new Map<string, EntryFiber[]>()
 
-    for (const fiber of fibers) {
+    for (const fiber of visibleFibers) {
       const current = grouped.get(fiber.stash_entry_id) ?? []
       current.push(fiber)
       grouped.set(fiber.stash_entry_id, current)
     }
 
     return grouped
-  }, [fibers])
+  }, [visibleFibers])
 
   const categories = useMemo(
-    () =>
-      [
-        ...new Set(entries.map((entry) => entry.category).filter(Boolean)),
-      ].sort(),
-    [entries],
+    () => [...enabledCategories].sort(),
+    [enabledCategories],
   )
 
   const fiberNames = useMemo(
     () =>
       [
-        ...new Set(fibers.map((fiber) => fiber.fiber_name).filter(Boolean)),
+        ...new Set(
+          visibleFibers.map((fiber) => fiber.fiber_name).filter(Boolean),
+        ),
       ].sort(),
-    [fibers],
+    [visibleFibers],
   )
 
   const weights = useMemo(
     () =>
       [
         ...new Set(
-          entries
+          visibleEntries
             .map((entry) =>
               entry.weight_size
                 ? `${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`
@@ -237,25 +277,25 @@ function MyStash({
             .filter(Boolean),
         ),
       ].sort(),
-    [entries],
+    [visibleEntries],
   )
 
   const storageLocations = useMemo(
     () =>
       [
         ...new Set(
-          entries
+          visibleEntries
             .map((entry) => entry.storage_location)
             .filter((location): location is string => Boolean(location)),
         ),
       ].sort(),
-    [entries],
+    [visibleEntries],
   )
 
   const filteredEntries = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase()
 
-    const filtered = entries.filter((entry) => {
+    const filtered = visibleEntries.filter((entry) => {
       const entryFibers = fibersByEntry.get(entry.id) ?? []
 
       const colorFamilyLabel =
@@ -332,7 +372,7 @@ function MyStash({
       }
     })
   }, [
-    entries,
+    visibleEntries,
     fibersByEntry,
     search,
     categoryFilter,
@@ -744,7 +784,8 @@ function MyStash({
             <p className="stash-eyebrow">Your collection</p>
             <h1>My Stash</h1>
             <p className="stash-count">
-              {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+              {visibleEntries.length}{' '}
+              {visibleEntries.length === 1 ? 'entry' : 'entries'}
             </p>
           </div>
           <button
@@ -914,18 +955,27 @@ function MyStash({
               Try again
             </button>
           </div>
-        ) : entries.length === 0 ? (
+        ) : visibleEntries.length === 0 ? (
           <div className="stash-empty-state">
             <div className="stash-empty-art" aria-hidden="true">
               <span>✳</span>
               <span>◌</span>
               <span>✧</span>
             </div>
-            <p className="stash-eyebrow">A fresh start</p>
-            <h2>Your stash is ready to grow.</h2>
+            <p className="stash-eyebrow">
+              {entries.length > 0
+                ? 'Your selected categories'
+                : 'A fresh start'}
+            </p>
+            <h2>
+              {entries.length > 0
+                ? 'No supplies in your selected categories.'
+                : 'Your stash is ready to grow.'}
+            </h2>
             <p>
-              Add your yarn, thread, and other supplies to keep everything
-              together in one cozy place.
+              {entries.length > 0
+                ? 'Your supplies in other categories are still saved. You can turn those categories back on in Settings.'
+                : 'Add your yarn, thread, and other supplies to keep everything together in one cozy place.'}
             </p>
             <div className="stash-empty-actions">
               <button
