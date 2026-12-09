@@ -78,6 +78,7 @@ function FindInMyStash({
   )
 
   const [entries, setEntries] = useState<StashEntry[]>([])
+  const [enabledCategories, setEnabledCategories] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -95,12 +96,19 @@ function FindInMyStash({
         )
         .order('created_at', { ascending: false })
 
+      const { data: categoryData, error: categoryError } = await supabase
+        .from('user_stash_categories')
+        .select('category')
+
       if (!active) return
 
-      if (error) {
-        setErrorMessage(error.message)
+      if (error || categoryError) {
+        setErrorMessage(
+          error?.message ?? categoryError?.message ?? 'Something went wrong.',
+        )
       } else {
         setEntries((data ?? []) as StashEntry[])
+        setEnabledCategories((categoryData ?? []).map((item) => item.category))
       }
 
       setIsLoading(false)
@@ -209,11 +217,18 @@ function FindInMyStash({
               <option value="">All categories</option>
               {categories.map((item) => (
                 <option value={item.value} key={item.value}>
-                  {item.label}
+                  {enabledCategories.includes(item.value)
+                    ? item.label
+                    : `${item.label} (Hidden)`}
                 </option>
               ))}
             </select>
           </label>
+
+          <p className="find-category-help">
+            Hidden categories are still searchable here, even though they don't
+            appear in My Stash.
+          </p>
 
           <button className="find-submit-button" type="submit">
             Find It!
