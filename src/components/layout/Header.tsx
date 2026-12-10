@@ -3,16 +3,18 @@ import './Header.css'
 
 interface HeaderProps {
   onBack?: () => void
+  onSettings?: () => void
   backLabel?: string
   backDisabled?: boolean
-  onSettings: () => void
+  showSettings?: boolean
 }
 
 function Header({
   onBack,
+  onSettings,
   backLabel = 'Back',
   backDisabled = false,
-  onSettings,
+  showSettings = true,
 }: HeaderProps) {
   return (
     <header className="app-header">
@@ -46,14 +48,16 @@ function Header({
         </div>
       </Link>
 
-      <button
-        className="settings-button"
-        type="button"
-        aria-label="Settings"
-        onClick={onSettings}
-      >
-        ⚙
-      </button>
+      {showSettings && onSettings && (
+        <button
+          className="settings-button"
+          type="button"
+          aria-label="Settings"
+          onClick={onSettings}
+        >
+          ⚙
+        </button>
+      )}
     </header>
   )
 }

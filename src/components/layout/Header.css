@@ -1,4 +1,5 @@
 .app-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -37,6 +38,9 @@
 }
 
 .app-header-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -67,24 +71,6 @@
   color: var(--terracotta);
 }
 
-.settings-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--charcoal);
-  font-size: 21px;
-  cursor: pointer;
-}
-
-.settings-button:hover {
-  border-color: var(--terracotta);
-}
-
 @media (max-width: 600px) {
   .app-header {
     min-height: 42px;
@@ -110,11 +96,5 @@
 
   .app-header-brand .brand-mark {
     transform: scale(0.85);
-  }
-
-  .settings-button {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
   }
 }

@@ -31,11 +31,9 @@
 .brand-mark span:nth-child(1) {
   height: 17px;
 }
-
 .brand-mark span:nth-child(2) {
   height: 25px;
 }
-
 .brand-mark span:nth-child(3) {
   height: 20px;
 }
@@ -115,6 +113,62 @@
   background: #fbf2ed;
 }
 
+/* Shared settings button */
+
+.settings-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--charcoal);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.settings-button:hover {
+  border-color: var(--terracotta);
+}
+
+/* Shared password visibility controls */
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 64px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--charcoal);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* Shared authentication layout */
 
 .auth-page {
@@ -124,8 +178,16 @@
   min-height: 100vh;
   padding: 54px 24px 28px;
   background:
-    radial-gradient(ellipse at 12% 12%, rgba(217, 185, 120, 0.13), transparent 34%),
-    radial-gradient(ellipse at 88% 82%, rgba(168, 180, 154, 0.16), transparent 32%),
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(217, 185, 120, 0.13),
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 88% 82%,
+      rgba(168, 180, 154, 0.16),
+      transparent 32%
+    ),
     var(--cream);
 }
 
@@ -193,11 +255,9 @@
 .brand-mark-small span:nth-child(1) {
   height: 14px;
 }
-
 .brand-mark-small span:nth-child(2) {
   height: 21px;
 }
-
 .brand-mark-small span:nth-child(3) {
   height: 17px;
 }

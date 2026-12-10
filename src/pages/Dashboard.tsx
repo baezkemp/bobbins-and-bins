@@ -8,6 +8,7 @@ interface DashboardProps {
   onFind: () => void
   onScanSupply: () => void
   onNotice: (notice: string) => void
+  onSettings: () => void
   onSignOut: () => void
   isSubmitting: boolean
   notice: string
@@ -70,6 +71,7 @@ function Dashboard({
   onFind,
   onScanSupply,
   onNotice,
+  onSettings,
   onSignOut,
   isSubmitting,
   notice,
@@ -126,11 +128,7 @@ function Dashboard({
   return (
     <main className="dashboard-page">
       <div className="dashboard-shell">
-        <Header
-          onSettings={() =>
-            onNotice('Settings will be available in a future step.')
-          }
-        />
+        <Header onSettings={onSettings} />
 
         <section className="dashboard-welcome">
           <h1>Hello, maker!</h1>

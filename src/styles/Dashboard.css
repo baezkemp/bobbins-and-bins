@@ -18,23 +18,6 @@
   margin-bottom: 48px;
 }
 
-.settings-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--charcoal);
-  font-size: 21px;
-  cursor: pointer;
-}
-
-.settings-button:hover {
-  border-color: var(--terracotta);
-}
-
 .dashboard-welcome {
   margin-bottom: 30px;
 }
@@ -70,7 +53,9 @@
   color: var(--charcoal);
   text-align: left;
   cursor: pointer;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .dashboard-card:hover {

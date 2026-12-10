@@ -17,6 +17,7 @@ import Dashboard from './pages/Dashboard'
 import FindInMyStash from './pages/FindInMyStash'
 import MyStash from './pages/MyStash'
 import AddSupply from './pages/AddSupply'
+import Settings from './pages/Settings'
 import SupplyDetails from './pages/SupplyDetails'
 import CategorySetup, { type StashCategory } from './pages/CategorySetup'
 import './App.css'
@@ -198,6 +199,12 @@ function AppRoutes() {
 
   function skipCategorySetup() {
     void saveCategorySetup(allStashCategories)
+  }
+
+  function openSettings() {
+    navigate('/settings', {
+      state: { returnTo: location.pathname },
+    })
   }
 
   function openAuth(path: string) {
@@ -540,6 +547,7 @@ function AppRoutes() {
                 )
               }
               onNotice={setDashboardNotice}
+              onSettings={openSettings}
               onSignOut={handleSignOut}
               isSubmitting={isSubmitting}
               notice={dashboardNotice}
@@ -556,11 +564,7 @@ function AppRoutes() {
           session ? (
             <MyStash
               onBack={() => navigate('/app')}
-              onSettings={() =>
-                setDashboardNotice(
-                  'Settings will be available in a future step.',
-                )
-              }
+              onSettings={openSettings}
               notice={dashboardNotice}
               onAddSupply={() => openAddSupply('my-stash')}
               onFind={() => navigate('/find')}
@@ -579,11 +583,7 @@ function AppRoutes() {
           session ? (
             <FindInMyStash
               onBack={() => navigate('/app')}
-              onSettings={() =>
-                setDashboardNotice(
-                  'Settings will be available in a future step.',
-                )
-              }
+              onSettings={openSettings}
               notice={dashboardNotice}
               onAddSupply={() => openAddSupply('find')}
               onOpenStash={() => navigate('/my-stash')}
@@ -602,11 +602,7 @@ function AppRoutes() {
             <SupplyDetails
               onBack={() => navigate(detailsReturnTo)}
               onEdit={(entryId) => openEditSupply(entryId, 'supply-details')}
-              onSettings={() =>
-                setDashboardNotice(
-                  'Settings will be available in a future step.',
-                )
-              }
+              onSettings={openSettings}
               notice={dashboardNotice}
             />
           ) : (
@@ -646,11 +642,7 @@ function AppRoutes() {
                 }
               }}
               notice={addSupplyNotice}
-              onSettings={() =>
-                setAddSupplyNotice(
-                  'Settings will be available in a future step.',
-                )
-              }
+              onSettings={openSettings}
             />
           ) : (
             <Navigate to="/" replace />
@@ -658,6 +650,21 @@ function AppRoutes() {
         }
       />
 
+      <Route
+        path="/settings"
+        element={
+          session ? (
+            <Settings
+              onBack={() => {
+                const state = location.state as { returnTo?: string } | null
+                navigate(state?.returnTo || '/app')
+              }}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

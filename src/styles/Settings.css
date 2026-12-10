@@ -1,0 +1,142 @@
+.settings-page {
+  min-height: 100vh;
+  padding: 28px 24px 48px;
+  background: var(--cream);
+}
+
+.settings-shell {
+  width: min(100%, 900px);
+  margin: 0 auto;
+}
+
+.settings-heading {
+  margin-bottom: 25px;
+}
+
+.settings-heading h1 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 2.5rem;
+}
+
+.settings-heading p,
+.settings-description,
+.settings-footnote {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.settings-panel {
+  margin-bottom: 16px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.settings-panel h2 {
+  margin-top: 0;
+  font-family: var(--heading-font);
+}
+
+.settings-category-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 9px;
+}
+
+.settings-category-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-category-option small,
+.settings-footnote {
+  color: var(--muted);
+}
+
+.settings-category-option input {
+  accent-color: var(--sage);
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.settings-field select {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--charcoal);
+}
+
+.settings-coming-soon {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.settings-message {
+  padding: 12px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+}
+
+.settings-error {
+  background: #fbf0ed;
+  color: #8b4035;
+}
+
+.settings-success {
+  background: #f1f5ee;
+  color: #526548;
+}
+
+.settings-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(40 35 30 / 48%);
+}
+
+.settings-confirm-dialog {
+  width: min(100%, 440px);
+  padding: 25px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.settings-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 18px 15px 35px;
+  }
+
+  .settings-panel {
+    padding: 18px;
+  }
+
+  .settings-dialog-actions {
+    flex-direction: column-reverse;
+  }
+}
