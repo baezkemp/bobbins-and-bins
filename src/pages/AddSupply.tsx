@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../services/supabase'
+import {
+  isPotentialProductMatch,
+  type ProductIdentity,
+} from '../utils/productMatching'
 import Header from '../components/layout/Header'
 import '../styles/AddSupply.css'
 
@@ -23,6 +27,18 @@ type StoredFiber = {
   fiber_name: string
   percentage: number | null
   sort_order: number
+}
+
+type UserProduct = ProductIdentity & {
+  id: string
+}
+
+type MatchingInventoryEntry = {
+  id: string
+  product_group_id: string
+  dye_lot: string | null
+  quantity: number
+  quantity_unit: string | null
 }
 
 const categories = [
@@ -114,6 +130,33 @@ function AddSupply({
   const [isLoadingEntry, setIsLoadingEntry] = useState(Boolean(entryId))
   const [hasEntryLoadError, setHasEntryLoadError] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
+
+  const [duplicateMatches, setDuplicateMatches] = useState<UserProduct[]>([])
+  const [showDuplicatePrompt, setShowDuplicatePrompt] = useState(false)
+  const [pendingEntryValues, setPendingEntryValues] = useState<{
+    category: string
+    product_name: string
+    brand: string | null
+    color: string
+    color_family: string
+    color_number: string | null
+    barcode: string | null
+    quantity: number
+    quantity_unit: string
+    weight_size: string | null
+    weight_unit: string | null
+    length_value: number | null
+    length_unit: string | null
+    dye_lot: string | null
+    storage_location: string | null
+    notes: string | null
+  } | null>(null)
+
+  const [matchingInventoryEntries, setMatchingInventoryEntries] = useState<
+    MatchingInventoryEntry[]
+  >([])
+  const [selectedProductGroupId, setSelectedProductGroupId] = useState('')
+  const [selectedInventoryEntryId, setSelectedInventoryEntryId] = useState('')
 
   useEffect(() => {
     if (!entryId) {
@@ -332,6 +375,151 @@ function AddSupply({
       }))
   }
 
+  async function insertInventoryEntry(
+    userId: string,
+    productGroupId: string,
+    values: NonNullable<typeof pendingEntryValues>,
+  ) {
+    const { data: insertedEntry, error: insertError } = await supabase
+      .from('stash_entries')
+      .insert({
+        user_id: userId,
+        product_group_id: productGroupId,
+        ...values,
+      })
+      .select('id')
+      .single()
+
+    if (insertError) throw insertError
+
+    const fiberRows = buildFiberRows(insertedEntry.id)
+
+    if (fiberRows.length > 0) {
+      const { error: fiberError } = await supabase
+        .from('stash_entry_fibers')
+        .insert(fiberRows)
+
+      if (fiberError) {
+        const { error: rollbackError } = await supabase
+          .from('stash_entries')
+          .delete()
+          .eq('id', insertedEntry.id)
+          .eq('user_id', userId)
+
+        if (rollbackError) {
+          throw new Error(
+            'The supply was saved, but its fiber details could not be saved. Please check My Stash before trying again.',
+          )
+        }
+
+        throw new Error(
+          `The fiber details could not be saved. Your supply was not added. ${fiberError.message}`,
+        )
+      }
+    }
+  }
+
+  function normalizeDyeLot(value: string | null | undefined) {
+    return (value ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+  }
+
+  async function handleDuplicateChoice(choice: 'add' | 'separate') {
+    if (!pendingEntryValues || !selectedProductGroupId) {
+      setErrorMessage('Choose the matching product before continuing.')
+      return
+    }
+
+    setIsSaving(true)
+    setErrorMessage('')
+
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) {
+        throw new Error('Your session has expired. Please sign in again.')
+      }
+
+      if (choice === 'separate') {
+        await insertInventoryEntry(
+          userData.user.id,
+          selectedProductGroupId,
+          pendingEntryValues,
+        )
+      } else {
+        const eligibleEntries = matchingInventoryEntries.filter(
+          (entry) =>
+            entry.product_group_id === selectedProductGroupId &&
+            normalizeDyeLot(entry.dye_lot) ===
+              normalizeDyeLot(pendingEntryValues.dye_lot) &&
+            entry.quantity_unit === pendingEntryValues.quantity_unit,
+        )
+
+        if (eligibleEntries.length > 1 && !selectedInventoryEntryId) {
+          setErrorMessage(
+            'Choose which inventory record should receive the additional quantity.',
+          )
+          return
+        }
+
+        const targetEntry =
+          eligibleEntries.length === 1
+            ? eligibleEntries[0]
+            : eligibleEntries.find(
+                (entry) => entry.id === selectedInventoryEntryId,
+              )
+
+        if (targetEntry) {
+          const { error: updateError } = await supabase
+            .from('stash_entries')
+            .update({
+              quantity: targetEntry.quantity + pendingEntryValues.quantity,
+            })
+            .eq('id', targetEntry.id)
+            .eq('user_id', userData.user.id)
+
+          if (updateError) throw updateError
+        } else {
+          // No compatible inventory record exists yet.
+          // Create a separate record under the selected product group.
+          await insertInventoryEntry(
+            userData.user.id,
+            selectedProductGroupId,
+            pendingEntryValues,
+          )
+        }
+      }
+
+      onSaved()
+    } catch (error) {
+      console.error('Could not add to matching supply:', error)
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : 'We could not save this supply. Please try again.',
+      )
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  async function findDuplicateProducts(
+    userId: string,
+    incoming: ProductIdentity,
+  ): Promise<UserProduct[]> {
+    const { data, error } = await supabase
+      .from('user_products')
+      .select('id, category, brand, product_name, color, color_number')
+      .eq('user_id', userId)
+      .eq('category', incoming.category)
+
+    if (error) throw error
+
+    return ((data ?? []) as UserProduct[]).filter((product) =>
+      isPotentialProductMatch(product, incoming),
+    )
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMessage('')
@@ -425,45 +613,59 @@ function AddSupply({
           }
         }
       } else {
-        const { data: insertedEntry, error: insertError } = await supabase
-          .from('stash_entries')
+        const incomingProduct: ProductIdentity = {
+          category: entryValues.category,
+          brand: entryValues.brand,
+          product_name: entryValues.product_name,
+          color: entryValues.color,
+          color_number: entryValues.color_number,
+        }
+
+        const matches = await findDuplicateProducts(
+          userData.user.id,
+          incomingProduct,
+        )
+
+        if (matches.length > 0) {
+          const { data: inventoryData, error: inventoryError } = await supabase
+            .from('stash_entries')
+            .select('id, product_group_id, dye_lot, quantity, quantity_unit')
+            .eq('user_id', userData.user.id)
+            .in(
+              'product_group_id',
+              matches.map((match) => match.id),
+            )
+
+          if (inventoryError) throw inventoryError
+
+          setDuplicateMatches(matches)
+          setMatchingInventoryEntries(
+            (inventoryData ?? []) as MatchingInventoryEntry[],
+          )
+          setPendingEntryValues(entryValues)
+          setSelectedProductGroupId(matches.length === 1 ? matches[0].id : '')
+          setSelectedInventoryEntryId('')
+          setShowDuplicatePrompt(true)
+          return
+        }
+
+        // No match: create a new product group and inventory record.
+        const { data: newProduct, error: productError } = await supabase
+          .from('user_products')
           .insert({
             user_id: userData.user.id,
-            ...entryValues,
+            category: entryValues.category,
+            brand: entryValues.brand,
+            product_name: entryValues.product_name,
+            color: entryValues.color,
+            color_number: entryValues.color_number,
           })
           .select('id')
           .single()
 
-        if (insertError) throw insertError
+        if (productError) throw productError
 
-        const fiberRows = buildFiberRows(insertedEntry.id)
-
-        if (fiberRows.length > 0) {
-          const { error: fiberError } = await supabase
-            .from('stash_entry_fibers')
-            .insert(fiberRows)
-
-          if (fiberError) {
-            const { error: rollbackError } = await supabase
-              .from('stash_entries')
-              .delete()
-              .eq('id', insertedEntry.id)
-
-            if (rollbackError) {
-              console.error(
-                'Could not remove the incomplete stash entry:',
-                rollbackError.message,
-              )
-              throw new Error(
-                'The supply was saved, but its fiber details were not. Please check My Stash before trying again.',
-              )
-            }
-
-            throw new Error(
-              `The fiber details could not be saved. Your supply was not added. ${fiberError.message}`,
-            )
-          }
-        }
+        await insertInventoryEntry(userData.user.id, newProduct.id, entryValues)
       }
 
       onSaved()
@@ -1020,6 +1222,151 @@ function AddSupply({
               </button>
             </div>
           </form>
+        )}
+        {showDuplicatePrompt && pendingEntryValues && (
+          <div className="duplicate-prompt-overlay">
+            <section
+              className="duplicate-prompt"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="duplicate-prompt-title"
+            >
+              <p className="add-supply-eyebrow">
+                Let's keep your stash organized
+              </p>
+
+              <h2 id="duplicate-prompt-title">We found a matching supply!</h2>
+
+              <p>
+                You already have this product in your stash. How would you like
+                to add it?
+              </p>
+
+              <h3>Choose the matching product</h3>
+
+              <div className="duplicate-product-options">
+                {duplicateMatches.map((match) => (
+                  <label className="duplicate-option" key={match.id}>
+                    <input
+                      type="radio"
+                      name="duplicate-product"
+                      value={match.id}
+                      checked={selectedProductGroupId === match.id}
+                      onChange={() => {
+                        setSelectedProductGroupId(match.id)
+                        setSelectedInventoryEntryId('')
+                        setErrorMessage('')
+                      }}
+                    />
+                    <span>
+                      <strong>{match.product_name}</strong>
+                      <small>
+                        {match.brand || 'Brand not recorded'}
+                        {' · '}
+                        {match.color}
+                        {match.color_number ? ` · ${match.color_number}` : ''}
+                      </small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              {selectedProductGroupId && (
+                <>
+                  <h3>Existing inventory records</h3>
+
+                  {matchingInventoryEntries.filter(
+                    (entry) =>
+                      entry.product_group_id === selectedProductGroupId &&
+                      normalizeDyeLot(entry.dye_lot) ===
+                        normalizeDyeLot(pendingEntryValues.dye_lot) &&
+                      entry.quantity_unit === pendingEntryValues.quantity_unit,
+                  ).length === 0 ? (
+                    <p>
+                      No matching inventory record exists for this dye lot and
+                      unit. Choosing Add to Existing will create a separate
+                      record under this product.
+                    </p>
+                  ) : (
+                    matchingInventoryEntries
+                      .filter(
+                        (entry) =>
+                          entry.product_group_id === selectedProductGroupId &&
+                          normalizeDyeLot(entry.dye_lot) ===
+                            normalizeDyeLot(pendingEntryValues.dye_lot) &&
+                          entry.quantity_unit ===
+                            pendingEntryValues.quantity_unit,
+                      )
+                      .map((entry) => (
+                        <label className="duplicate-option" key={entry.id}>
+                          <input
+                            type="radio"
+                            name="duplicate-inventory-record"
+                            value={entry.id}
+                            checked={selectedInventoryEntryId === entry.id}
+                            onChange={() => {
+                              setSelectedInventoryEntryId(entry.id)
+                              setErrorMessage('')
+                            }}
+                          />
+                          <span>
+                            <strong>
+                              {entry.quantity} {entry.quantity_unit}
+                            </strong>
+                            <small>
+                              Dye lot: {entry.dye_lot || 'Not Recorded'}
+                            </small>
+                          </span>
+                        </label>
+                      ))
+                  )}
+                </>
+              )}
+
+              {errorMessage && (
+                <p className="add-supply-save-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+
+              <div className="duplicate-prompt-actions">
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => void handleDuplicateChoice('add')}
+                >
+                  {isSaving ? 'Saving...' : 'Add to Existing'}
+                </button>
+
+                <button
+                  className="button button-primary"
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => void handleDuplicateChoice('separate')}
+                >
+                  Create Separate Entry
+                </button>
+
+                <button
+                  className="duplicate-cancel"
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => {
+                    setShowDuplicatePrompt(false)
+                    setPendingEntryValues(null)
+                    setDuplicateMatches([])
+                    setMatchingInventoryEntries([])
+                    setSelectedProductGroupId('')
+                    setSelectedInventoryEntryId('')
+                    setErrorMessage('')
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </section>
+          </div>
         )}
       </div>
     </main>

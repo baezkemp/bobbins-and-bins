@@ -8,6 +8,7 @@ import '../styles/MyStash.css'
 
 type StashEntry = {
   id: string
+  product_group_id: string | null
   category: string
   product_name: string
   brand: string | null
@@ -33,6 +34,14 @@ type EntryFiber = {
   percentage: number | null
 }
 
+type ProductGroup = {
+  id: string
+  entries: StashEntry[]
+  displayEntry: StashEntry
+  quantitySummary: string
+  dyeLotSummary: string
+}
+
 type StashView = 'simple_list' | 'detailed_list' | 'card_view'
 type SortOption =
   | 'recently_added'
@@ -50,6 +59,11 @@ type MyStashProps = {
   onFind: () => void
   onEditSupply: (entryId: string) => void
   onViewSupply: (entryID: string) => void
+}
+
+type PendingGroupAction = {
+  action: 'edit' | 'add' | 'delete'
+  group: ProductGroup
 }
 
 const viewLabels: Record<StashView, string> = {
@@ -118,12 +132,13 @@ function MyStash({
   const [entryToDelete, setEntryToDelete] = useState<StashEntry | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-  const [openMenuEntryId, setOpenMenuEntryId] = useState<string | null>(null)
   const [entryToAddQuantity, setEntryToAddQuantity] =
     useState<StashEntry | null>(null)
   const [quantityToAdd, setQuantityToAdd] = useState('1')
   const [isAddingQuantity, setIsAddingQuantity] = useState(false)
   const [quantityError, setQuantityError] = useState('')
+  const [pendingGroupAction, setPendingGroupAction] =
+    useState<PendingGroupAction | null>(null)
 
   useEffect(() => {
     let active = true
@@ -383,6 +398,112 @@ function MyStash({
     sort,
   ])
 
+  const filteredGroups = useMemo(() => {
+    const groups = new Map<string, StashEntry[]>()
+
+    // Build each group from all visible inventory records.
+    for (const entry of visibleEntries) {
+      const groupId = entry.product_group_id ?? entry.id
+      const current = groups.get(groupId) ?? []
+      current.push(entry)
+      groups.set(groupId, current)
+    }
+
+    // A group appears when at least one of its records matches
+    // the current search and filters.
+    const matchingGroupIds = new Set(
+      filteredEntries.map((entry) => entry.product_group_id ?? entry.id),
+    )
+
+    const result: ProductGroup[] = []
+
+    for (const [id, groupEntries] of groups) {
+      if (!matchingGroupIds.has(id)) continue
+
+      const sortedEntries = [...groupEntries].sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      )
+
+      const displayEntry = sortedEntries[0]
+
+      // Add quantities only when their units match.
+      const quantities = new Map<string, { label: string; total: number }>()
+
+      for (const entry of groupEntries) {
+        const label = entry.quantity_unit?.trim() || 'units'
+        const key = label.toLowerCase()
+        const current = quantities.get(key)
+
+        quantities.set(key, {
+          label: current?.label ?? label,
+          total: (current?.total ?? 0) + entry.quantity,
+        })
+      }
+
+      const quantitySummary = [...quantities.values()]
+        .map(({ label, total }) => `${total} ${label}`)
+        .join(' · ')
+
+      // Summarize dye lots without treating unknown lots as identical
+      // to a known lot.
+      const knownLots = new Map<string, string>()
+      let hasNotRecorded = false
+
+      for (const entry of groupEntries) {
+        const lot = entry.dye_lot?.trim().replace(/\s+/g, ' ')
+
+        if (!lot) {
+          hasNotRecorded = true
+        } else {
+          knownLots.set(lot.toLowerCase(), lot)
+        }
+      }
+
+      let dyeLotSummary = 'Not Recorded'
+
+      if (knownLots.size === 1 && !hasNotRecorded) {
+        dyeLotSummary = [...knownLots.values()][0]
+      } else if (knownLots.size > 0) {
+        dyeLotSummary = 'Multiple dye lots'
+      }
+
+      result.push({
+        id,
+        entries: sortedEntries,
+        displayEntry,
+        quantitySummary,
+        dyeLotSummary,
+      })
+    }
+
+    return result.sort((a, b) => {
+      const aEntry = a.displayEntry
+      const bEntry = b.displayEntry
+
+      switch (sort) {
+        case 'oldest_added':
+          return (
+            Math.min(
+              ...a.entries.map((entry) => Date.parse(entry.created_at)),
+            ) -
+            Math.min(...b.entries.map((entry) => Date.parse(entry.created_at)))
+          )
+        case 'product_name':
+          return aEntry.product_name.localeCompare(bEntry.product_name)
+        case 'brand':
+          return (aEntry.brand ?? '').localeCompare(bEntry.brand ?? '')
+        case 'category':
+          return aEntry.category.localeCompare(bEntry.category)
+        case 'color':
+          return aEntry.color.localeCompare(bEntry.color)
+        case 'recently_added':
+        default:
+          return Date.parse(bEntry.created_at) - Date.parse(aEntry.created_at)
+      }
+    })
+  }, [visibleEntries, filteredEntries, sort])
+
   const hasActiveFilters = Boolean(
     categoryFilter ||
     colorFamilyFilter ||
@@ -420,26 +541,6 @@ function MyStash({
 
   function quantityLabel(entry: StashEntry) {
     return `${entry.quantity} ${entry.quantity_unit ?? 'units'}`
-  }
-
-  function specifications(entry: StashEntry) {
-    const details: string[] = []
-
-    if (entry.weight_size) {
-      details.push(
-        `Weight: ${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`,
-      )
-    }
-
-    if (entry.length_value !== null && entry.length_value !== undefined) {
-      details.push(
-        `Length: ${entry.length_value}${entry.length_unit ? ` ${entry.length_unit}` : ''}`,
-      )
-    }
-
-    if (entry.dye_lot) details.push(`Dye lot: ${entry.dye_lot}`)
-
-    return details
   }
 
   function openDeleteConfirmation(entry: StashEntry) {
@@ -511,7 +612,6 @@ function MyStash({
   }
 
   function openAddQuantity(entry: StashEntry) {
-    setOpenMenuEntryId(null)
     setQuantityToAdd('1')
     setQuantityError('')
     setEntryToAddQuantity(entry)
@@ -569,6 +669,33 @@ function MyStash({
     }
   }
 
+  function handleGroupAction(
+    action: 'edit' | 'add' | 'delete',
+    group: ProductGroup,
+  ) {
+    if (group.entries.length > 1) {
+      setPendingGroupAction({ action, group })
+      return
+    }
+
+    const entry = group.entries[0]
+
+    if (action === 'edit') onEditSupply(entry.id)
+    if (action === 'add') openAddQuantity(entry)
+    if (action === 'delete') openDeleteConfirmation(entry)
+  }
+
+  function chooseGroupActionEntry(entry: StashEntry) {
+    if (!pendingGroupAction) return
+
+    const action = pendingGroupAction.action
+    setPendingGroupAction(null)
+
+    if (action === 'edit') onEditSupply(entry.id)
+    if (action === 'add') openAddQuantity(entry)
+    if (action === 'delete') openDeleteConfirmation(entry)
+  }
+
   function renderEntryActions(entry: StashEntry) {
     return (
       <div className="stash-entry-actions">
@@ -600,75 +727,95 @@ function MyStash({
     )
   }
 
-  function renderSimpleListMenu(entry: StashEntry) {
-    const isOpen = openMenuEntryId === entry.id
-
+  function renderGroupRecords(group: ProductGroup) {
     return (
-      <div className="stash-row-menu">
-        <button
-          type="button"
-          className="stash-row-menu-trigger"
-          aria-label={`Actions for ${entry.product_name}`}
-          aria-expanded={isOpen}
-          onClick={() => setOpenMenuEntryId(isOpen ? null : entry.id)}
-        >
-          ⋯
-        </button>
-
-        {isOpen && (
-          <div className="stash-row-menu-dropdown">
-            <button
-              type="button"
-              onClick={() => {
-                setOpenMenuEntryId(null)
-                onEditSupply(entry.id)
-              }}
-            >
-              Edit Supply
-            </button>
-
-            <button type="button" onClick={() => openAddQuantity(entry)}>
-              Add Quantity
-            </button>
-
-            <button
-              type="button"
-              className="stash-row-menu-remove"
-              onClick={() => {
-                setOpenMenuEntryId(null)
-                openDeleteConfirmation(entry)
-              }}
-            >
-              Remove Entry
-            </button>
+      <div className="stash-group-records">
+        {group.entries.map((entry) => (
+          <div className="stash-group-record" key={entry.id}>
+            <div className="stash-group-record-info">
+              <strong>{quantityLabel(entry)}</strong>
+              <span>Dye lot: {entry.dye_lot?.trim() || 'Not Recorded'}</span>
+              {entry.storage_location && (
+                <span>Storage: {entry.storage_location}</span>
+              )}
+            </div>
+            {renderEntryActions(entry)}
           </div>
-        )}
+        ))}
       </div>
     )
   }
 
-  function renderEntryDetails(entry: StashEntry) {
-    const fiberText = fiberSummary(entry.id)
-    const specs = specifications(entry)
+  function renderProductGroup(group: ProductGroup) {
+    const entry = group.displayEntry
 
-    return (
+    const groupFiberSummaries = [
+      ...new Set(
+        group.entries.map((item) => fiberSummary(item.id)).filter(Boolean),
+      ),
+    ]
+
+    const groupWeights = [
+      ...new Set(
+        group.entries
+          .map((item) =>
+            item.weight_size
+              ? `${item.weight_size}${item.weight_unit ? ` ${item.weight_unit}` : ''}`
+              : '',
+          )
+          .filter(Boolean),
+      ),
+    ]
+
+    const groupLengths = [
+      ...new Set(
+        group.entries
+          .map((item) =>
+            item.length_value !== null && item.length_value !== undefined
+              ? `${item.length_value}${item.length_unit ? ` ${item.length_unit}` : ''}`
+              : '',
+          )
+          .filter(Boolean),
+      ),
+    ]
+
+    const storageLocations = [
+      ...new Set(
+        group.entries
+          .map((item) => item.storage_location)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ]
+
+    const groupDetails = (
       <>
-        {fiberText && <p className="stash-entry-muted">{fiberText}</p>}
-        {specs.length > 0 && (
-          <p className="stash-entry-muted">{specs.join(' · ')}</p>
+        {groupFiberSummaries.map((summary) => (
+          <p className="stash-entry-muted" key={summary}>
+            {summary}
+          </p>
+        ))}
+        {groupWeights.length > 0 && (
+          <p className="stash-entry-muted">
+            Weight: {groupWeights.join(' · ')}
+          </p>
         )}
-        {entry.storage_location && (
-          <p className="stash-entry-muted">Storage: {entry.storage_location}</p>
+        {groupLengths.length > 0 && (
+          <p className="stash-entry-muted">
+            Length: {groupLengths.join(' · ')}
+          </p>
         )}
-        {entry.notes && <p className="stash-entry-notes">{entry.notes}</p>}
+        <p className="stash-entry-muted">Dye lot: {group.dyeLotSummary}</p>
+        {storageLocations.length > 0 && (
+          <p className="stash-entry-muted">
+            Storage: {storageLocations.join(' · ')}
+          </p>
+        )}
       </>
     )
-  }
 
-  function renderEntry(entry: StashEntry) {
     if (view === 'card_view') {
       return (
-        <article className="stash-card" key={entry.id}>
+        <article className="stash-card" key={group.id}>
           <div className="stash-card-color" aria-hidden="true" />
           <div className="stash-card-content">
             <button
@@ -680,16 +827,7 @@ function MyStash({
               <p className="stash-entry-category">
                 {titleCase(entry.category)}
               </p>
-              <h2>
-                <button
-                  className="stash-entry-open"
-                  type="button"
-                  onClick={() => onViewSupply(entry.id)}
-                  aria-label={`View details for ${entry.product_name}`}
-                >
-                  {entry.product_name}
-                </button>
-              </h2>
+              <h2>{entry.product_name}</h2>
               {entry.brand && (
                 <p className="stash-entry-brand">{entry.brand}</p>
               )}
@@ -697,10 +835,13 @@ function MyStash({
               {entry.color_number && (
                 <p className="stash-entry-muted">Color #{entry.color_number}</p>
               )}
-              {renderEntryDetails(entry)}
             </button>
-            <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
-            {renderEntryActions(entry)}
+
+            {groupDetails}
+            <p className="stash-entry-quantity">{group.quantitySummary}</p>
+            {group.entries.length > 1
+              ? renderGroupRecords(group)
+              : renderEntryActions(entry)}
           </div>
         </article>
       )
@@ -708,12 +849,8 @@ function MyStash({
 
     if (view === 'simple_list') {
       return (
-        <article className="stash-row stash-row-simple" key={entry.id}>
-          <div className="stash-simple-topline">
-            <p className="stash-entry-category">{titleCase(entry.category)}</p>
-
-            {renderSimpleListMenu(entry)}
-          </div>
+        <article className="stash-row stash-row-simple" key={group.id}>
+          <p className="stash-entry-category">{titleCase(entry.category)}</p>
 
           <button
             className="stash-simple-details stash-entry-open"
@@ -725,46 +862,83 @@ function MyStash({
               <span className="stash-simple-product-name">
                 {entry.product_name}
               </span>
-
               {entry.brand && (
                 <span className="stash-simple-brand">{entry.brand}</span>
               )}
             </span>
-
             <span className="stash-simple-color">{entry.color}</span>
-
             <span className="stash-simple-quantity">
-              {quantityLabel(entry)}
+              {group.quantitySummary}
             </span>
           </button>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+            }}
+          >
+            <p className="stash-entry-muted">Dye lot: {group.dyeLotSummary}</p>
+
+            <div className="stash-entry-actions">
+              <button
+                className="stash-entry-action stash-entry-action-edit"
+                type="button"
+                onClick={() => handleGroupAction('edit', group)}
+              >
+                Edit
+              </button>
+              <button
+                className="stash-entry-action stash-entry-action-add"
+                type="button"
+                onClick={() => handleGroupAction('add', group)}
+              >
+                Add Qty
+              </button>
+              <button
+                className="stash-entry-action stash-entry-action-delete"
+                type="button"
+                onClick={() => handleGroupAction('delete', group)}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
         </article>
       )
     }
 
     return (
-      <article className="stash-row stash-row-detailed" key={entry.id}>
-        <button
-          className="stash-row-main stash-entry-open"
-          type="button"
-          onClick={() => onViewSupply(entry.id)}
-          aria-label={`View details for ${entry.product_name}`}
-        >
+      <article className="stash-row stash-row-detailed" key={group.id}>
+        <div className="stash-row-main">
           <div className="stash-row-color" aria-hidden="true" />
           <div className="stash-row-copy">
-            <p className="stash-entry-category">{titleCase(entry.category)}</p>
-            <h2>{entry.product_name}</h2>
-            {entry.brand && <p className="stash-entry-brand">{entry.brand}</p>}
-            <p className="stash-entry-color">
-              {entry.color}
-              {entry.color_number ? ` · #${entry.color_number}` : ''}
-            </p>
-            {renderEntryDetails(entry)}
+            <button
+              className="stash-entry-open"
+              type="button"
+              onClick={() => onViewSupply(entry.id)}
+              aria-label={`View details for ${entry.product_name}`}
+            >
+              <p className="stash-entry-category">
+                {titleCase(entry.category)}
+              </p>
+              <h2>{entry.product_name}</h2>
+              {entry.brand && (
+                <p className="stash-entry-brand">{entry.brand}</p>
+              )}
+              <p className="stash-entry-color">
+                {entry.color}
+                {entry.color_number ? ` · #${entry.color_number}` : ''}
+              </p>
+            </button>
+            {groupDetails}
+            <p className="stash-entry-quantity">{group.quantitySummary}</p>
+            {group.entries.length > 1
+              ? renderGroupRecords(group)
+              : renderEntryActions(entry)}
           </div>
-        </button>
-
-        <div className="stash-row-trailing">
-          <p className="stash-entry-quantity">{quantityLabel(entry)}</p>
-          {renderEntryActions(entry)}
         </div>
       </article>
     )
@@ -784,7 +958,20 @@ function MyStash({
             <p className="stash-eyebrow">Your collection</p>
             <h1>My Stash</h1>
             <p className="stash-count">
-              {visibleEntries.length}{' '}
+              {
+                new Set(
+                  visibleEntries.map(
+                    (entry) => entry.product_group_id ?? entry.id,
+                  ),
+                ).size
+              }{' '}
+              {new Set(
+                visibleEntries.map(
+                  (entry) => entry.product_group_id ?? entry.id,
+                ),
+              ).size === 1
+                ? 'product'
+                : 'products'}
               {visibleEntries.length === 1 ? 'entry' : 'entries'}
             </p>
           </div>
@@ -994,7 +1181,7 @@ function MyStash({
               </button>
             </div>
           </div>
-        ) : filteredEntries.length === 0 ? (
+        ) : filteredGroups.length === 0 ? (
           <div className="stash-no-results">
             <div className="stash-no-results-icon" aria-hidden="true">
               ⌕
@@ -1025,10 +1212,10 @@ function MyStash({
           <section className="stash-results" aria-label="Your stash entries">
             <div className="stash-results-heading">
               <h2>Your supplies</h2>
-              <span>{filteredEntries.length} shown</span>
+              <span>{filteredGroups.length} shown</span>
             </div>
             <div className={`stash-entry-list stash-layout-${view}`}>
-              {filteredEntries.map(renderEntry)}
+              {filteredGroups.map(renderProductGroup)}
             </div>
           </section>
         )}
@@ -1162,6 +1349,58 @@ function MyStash({
                 disabled={isDeleting}
               >
                 {isDeleting ? 'Deleting...' : 'Delete Supply'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {pendingGroupAction && (
+        <div className="stash-dialog-backdrop">
+          <section
+            className="stash-delete-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stash-group-action-title"
+          >
+            <h2 id="stash-group-action-title">Which inventory record?</h2>
+
+            <p>
+              Choose the record you want to{' '}
+              {pendingGroupAction.action === 'add'
+                ? 'add quantity to'
+                : pendingGroupAction.action === 'delete'
+                  ? 'remove'
+                  : 'edit'}
+              .
+            </p>
+
+            <div className="stash-group-choice-list">
+              {pendingGroupAction.group.entries.map((entry) => (
+                <button
+                  className="button button-secondary stash-group-choice"
+                  type="button"
+                  key={entry.id}
+                  onClick={() => chooseGroupActionEntry(entry)}
+                >
+                  <strong>{quantityLabel(entry)}</strong>
+                  <span>
+                    Dye lot: {entry.dye_lot?.trim() || 'Not Recorded'}
+                  </span>
+                  {entry.storage_location && (
+                    <span>Storage: {entry.storage_location}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="stash-delete-actions">
+              <button
+                className="stash-delete-cancel"
+                type="button"
+                onClick={() => setPendingGroupAction(null)}
+              >
+                Cancel
               </button>
             </div>
           </section>

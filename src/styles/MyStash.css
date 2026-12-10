@@ -1124,3 +1124,61 @@
   outline: 2px solid var(--sage);
   outline-offset: 4px;
 }
+
+/* Inventory records within a grouped product */
+
+.stash-group-records {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.stash-group-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.stash-group-record-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.stash-group-record-info strong {
+  color: var(--charcoal);
+  font-size: 0.82rem;
+}
+
+.stash-group-record .stash-entry-actions {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 650px) {
+  .stash-group-record {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+.stash-group-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.stash-group-choice {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
