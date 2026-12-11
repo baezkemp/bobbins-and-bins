@@ -37,6 +37,11 @@ function AppRoutes() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const authRedirectUrl = new URL(
+    import.meta.env.BASE_URL,
+    window.location.origin,
+  ).toString()
+
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(false)
 
@@ -255,7 +260,7 @@ function AppRoutes() {
           password,
           options: {
             data: { full_name: name.trim() },
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: authRedirectUrl,
           },
         })
 
@@ -302,7 +307,7 @@ function AppRoutes() {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin,
+        redirectTo: authRedirectUrl,
       })
 
       if (error) throw error
@@ -338,7 +343,7 @@ function AppRoutes() {
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email: emailToConfirm,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: authRedirectUrl },
       })
 
       if (error) throw error
@@ -364,7 +369,7 @@ function AppRoutes() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: authRedirectUrl },
       })
 
       if (error) throw error
