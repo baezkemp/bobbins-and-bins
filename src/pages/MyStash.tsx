@@ -42,7 +42,7 @@ type ProductGroup = {
   dyeLotSummary: string
 }
 
-type StashView = 'simple_list' | 'detailed_list' | 'card_view'
+export type StashView = 'simple_list' | 'detailed_list' | 'card_view'
 type SortOption =
   | 'recently_added'
   | 'oldest_added'
@@ -59,6 +59,8 @@ type MyStashProps = {
   onFind: () => void
   onEditSupply: (entryId: string) => void
   onViewSupply: (entryID: string) => void
+  view: StashView
+  onViewChange: (view: StashView) => void
 }
 
 type PendingGroupAction = {
@@ -114,12 +116,13 @@ function MyStash({
   onEditSupply,
   onFind,
   onViewSupply,
+  view,
+  onViewChange,
 }: MyStashProps) {
   const [entries, setEntries] = useState<StashEntry[]>([])
   const [fibers, setFibers] = useState<EntryFiber[]>([])
   const [enabledCategories, setEnabledCategories] = useState<string[]>([])
   const [search, setSearch] = useState('')
-  const [view, setView] = useState<StashView>('simple_list')
   const [sort, setSort] = useState<SortOption>('recently_added')
   const [showFilters, setShowFilters] = useState(false)
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -1024,7 +1027,9 @@ function MyStash({
               <select
                 aria-label="Stash view"
                 value={view}
-                onChange={(event) => setView(event.target.value as StashView)}
+                onChange={(event) =>
+                  onViewChange(event.target.value as StashView)
+                }
               >
                 {Object.entries(viewLabels).map(([value, label]) => (
                   <option value={value} key={value}>

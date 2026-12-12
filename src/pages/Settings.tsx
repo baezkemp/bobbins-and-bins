@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
 import Header from '../components/layout/Header'
+import type { StashView } from './MyStash'
 import '../styles/Settings.css'
 
 const categories = [
@@ -11,7 +12,6 @@ const categories = [
 ] as const
 
 type StashCategory = (typeof categories)[number]['value']
-type StashView = 'simple_list' | 'detailed_list' | 'card_view'
 type SortOption =
   | 'recently_added'
   | 'oldest_added'
@@ -22,6 +22,7 @@ type SortOption =
 
 type SettingsProps = {
   onBack: () => void
+  onDefaultViewChange: (view: StashView) => void
 }
 
 const viewOptions: { value: StashView; label: string }[] = [
@@ -39,7 +40,10 @@ const sortOptions: { value: SortOption; label: string }[] = [
   { value: 'color', label: 'Color' },
 ]
 
-export default function Settings({ onBack }: SettingsProps) {
+export default function Settings({
+  onBack,
+  onDefaultViewChange,
+}: SettingsProps) {
   const [userId, setUserId] = useState('')
   const [email, setEmail] = useState('')
   const [enabledCategories, setEnabledCategories] = useState<StashCategory[]>(
@@ -212,6 +216,7 @@ export default function Settings({ onBack }: SettingsProps) {
       return
     }
 
+    onDefaultViewChange(defaultView)
     setSuccessMessage('Your inventory display preferences have been saved.')
   }
 

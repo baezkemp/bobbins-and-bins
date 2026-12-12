@@ -15,7 +15,7 @@ import CreateAccount from './pages/CreateAccount'
 import CheckEmail from './pages/CheckEmail'
 import Dashboard from './pages/Dashboard'
 import FindInMyStash from './pages/FindInMyStash'
-import MyStash from './pages/MyStash'
+import MyStash, { type StashView } from './pages/MyStash'
 import AddSupply from './pages/AddSupply'
 import Settings from './pages/Settings'
 import SupplyDetails from './pages/SupplyDetails'
@@ -44,6 +44,9 @@ function AppRoutes() {
 
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(false)
+
+  const [stashView, setStashView] = useState<StashView>('simple_list')
+  const [stashViewReady, setStashViewReady] = useState(false)
 
   const [categorySetupStatus, setCategorySetupStatus] = useState<
     'checking' | 'needed' | 'complete' | 'error'
@@ -131,6 +134,54 @@ function AppRoutes() {
       cancelled = true
     }
   }, [authReady, session])
+
+  const userId = session?.user.id
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadStashView() {
+      setStashViewReady(false)
+
+      if (!userId) {
+        setStashView('simple_list')
+        setStashViewReady(true)
+        return
+      }
+
+      const { data, error } = await supabase
+        .from('user_preferences')
+        .select('default_stash_view')
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (cancelled) return
+
+      if (error) {
+        console.error('Could not load default stash view:', error.message)
+        setStashView('simple_list')
+      } else {
+        const savedView = data?.default_stash_view
+
+        if (
+          savedView === 'simple_list' ||
+          savedView === 'detailed_list' ||
+          savedView === 'card_view'
+        ) {
+          setStashView(savedView)
+        } else {
+          setStashView('simple_list')
+        }
+      }
+
+      setStashViewReady(true)
+    }
+
+    void loadStashView()
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
 
   const allStashCategories: StashCategory[] = [
     'yarn',
@@ -566,7 +617,7 @@ function AppRoutes() {
       <Route
         path="/my-stash"
         element={
-          session ? (
+          session && stashViewReady ? (
             <MyStash
               onBack={() => navigate('/app')}
               onSettings={openSettings}
@@ -575,7 +626,11 @@ function AppRoutes() {
               onFind={() => navigate('/find')}
               onEditSupply={openEditSupply}
               onViewSupply={openSupplyDetails}
+              view={stashView}
+              onViewChange={setStashView}
             />
+          ) : session ? (
+            <p>Loading your stash preferences...</p>
           ) : (
             <Navigate to="/" replace />
           )
@@ -660,6 +715,7 @@ function AppRoutes() {
         element={
           session ? (
             <Settings
+              onDefaultViewChange={setStashView}
               onBack={() => {
                 const state = location.state as { returnTo?: string } | null
                 navigate(state?.returnTo || '/app')
