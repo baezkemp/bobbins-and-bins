@@ -20,6 +20,7 @@ import AddSupply from './pages/AddSupply'
 import Settings from './pages/Settings'
 import SupplyDetails from './pages/SupplyDetails'
 import CategorySetup, { type StashCategory } from './pages/CategorySetup'
+import ResetPassword from './pages/ResetPassword'
 import './App.css'
 
 type ReturnPage = 'app' | 'my-stash' | 'find' | 'supply-details'
@@ -33,6 +34,16 @@ function App() {
   return <AppRoutes />
 }
 
+const hasExpiredRecoveryLink = (() => {
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  const searchParams = new URLSearchParams(window.location.search)
+
+  const recoveryLinkError =
+    hashParams.get('error_code') || searchParams.get('error_code')
+
+  return recoveryLinkError === 'otp_expired'
+})()
+
 function AppRoutes() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -44,6 +55,14 @@ function AppRoutes() {
 
   const [session, setSession] = useState<Session | null>(null)
   const [authReady, setAuthReady] = useState(false)
+
+  const [recoveryMode, setRecoveryMode] = useState(hasExpiredRecoveryLink)
+  const [recoveryError, setRecoveryError] = useState(
+    hasExpiredRecoveryLink
+      ? 'This password reset link is invalid or has expired.'
+      : '',
+  )
+  const [resetLinkSent, setResetLinkSent] = useState(false)
 
   const [stashView, setStashView] = useState<StashView>('simple_list')
   const [stashViewReady, setStashViewReady] = useState(false)
@@ -61,6 +80,7 @@ function AppRoutes() {
   const [confirmationEmail, setConfirmationEmail] = useState('')
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isRequestingLink, setIsRequestingLink] = useState(false)
   const [dashboardNotice, setDashboardNotice] = useState('')
   const [addSupplyNotice, setAddSupplyNotice] = useState('')
 
@@ -88,8 +108,9 @@ function AppRoutes() {
       setSession(nextSession)
       setAuthReady(true)
 
-      if (event === 'SIGNED_OUT') {
-        navigate('/', { replace: true })
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true)
+        setRecoveryError('')
       }
     })
 
@@ -97,10 +118,10 @@ function AppRoutes() {
       mounted = false
       subscription.unsubscribe()
     }
-  }, [navigate])
+  }, [])
 
   useEffect(() => {
-    if (!authReady || !session) return
+    if (!authReady || !session || recoveryMode) return
 
     let cancelled = false
 
@@ -133,7 +154,7 @@ function AppRoutes() {
     return () => {
       cancelled = true
     }
-  }, [authReady, session])
+  }, [authReady, session, recoveryMode])
 
   const userId = session?.user.id
   useEffect(() => {
@@ -347,13 +368,13 @@ function AppRoutes() {
     }
   }
 
-  async function handlePasswordReset() {
+  async function handlePasswordReset(): Promise<boolean> {
     if (!email.trim()) {
       setMessage('Enter your email address first, then select Forgot password.')
-      return
+      return false
     }
 
-    setIsSubmitting(true)
+    setIsRequestingLink(true)
     setMessage('')
 
     try {
@@ -366,15 +387,52 @@ function AppRoutes() {
       setMessage(
         'If an account exists for that email, a password reset link will be sent.',
       )
+
+      return true
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
           : 'We could not send the reset email. Please try again.',
       )
+
+      return false
     } finally {
-      setIsSubmitting(false)
+      setIsRequestingLink(false)
     }
+  }
+
+  async function handleRequestNewResetLink() {
+    setResetLinkSent(false)
+
+    const sent = await handlePasswordReset()
+
+    if (sent) {
+      setResetLinkSent(true)
+    }
+  }
+
+  async function handlePasswordUpdate(newPassword: string) {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    })
+
+    if (error) throw error
+  }
+
+  async function handleResetContinue() {
+    const { error } = await supabase.auth.signOut()
+
+    if (error) {
+      console.error('Could not finish password reset sign-out:', error.message)
+      return
+    }
+
+    setSession(null)
+    setRecoveryMode(false)
+    setRecoveryError('')
+    setMessage('')
+    navigate('/sign-in', { replace: true })
   }
 
   async function handleResendConfirmation() {
@@ -453,6 +511,22 @@ function AppRoutes() {
 
   if (!authReady) {
     return <p>Loading Bobbins &amp; Bins...</p>
+  }
+
+  if (recoveryMode) {
+    return (
+      <ResetPassword
+        recoveryError={recoveryError}
+        onSubmit={handlePasswordUpdate}
+        onContinue={handleResetContinue}
+        onRequestNewLink={handleRequestNewResetLink}
+        requestMessage={message}
+        isRequestingLink={isRequestingLink}
+        email={email}
+        onEmailChange={setEmail}
+        requestSent={resetLinkSent}
+      />
+    )
   }
 
   if (session && categorySetupStatus === 'checking') {
