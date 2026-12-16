@@ -441,9 +441,26 @@ function AddSupply({
       }
 
       if (choice === 'separate') {
+        // Create a new product group so this entry is independent
+        // from the matching product already in the stash.
+        const { data: newProduct, error: productError } = await supabase
+          .from('user_products')
+          .insert({
+            user_id: userData.user.id,
+            category: pendingEntryValues.category,
+            brand: pendingEntryValues.brand,
+            product_name: pendingEntryValues.product_name,
+            color: pendingEntryValues.color,
+            color_number: pendingEntryValues.color_number,
+          })
+          .select('id')
+          .single()
+
+        if (productError) throw productError
+
         await insertInventoryEntry(
           userData.user.id,
-          selectedProductGroupId,
+          newProduct.id,
           pendingEntryValues,
         )
       } else {
