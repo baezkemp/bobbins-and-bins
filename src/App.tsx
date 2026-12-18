@@ -20,7 +20,9 @@ import AddSupply from './pages/AddSupply'
 import Settings from './pages/Settings'
 import SupplyDetails from './pages/SupplyDetails'
 import CategorySetup, { type StashCategory } from './pages/CategorySetup'
+import CatalogLookup, { type CatalogProduct } from './pages/CatalogLookup'
 import ResetPassword from './pages/ResetPassword'
+import BarcodeScanner from './pages/BarcodeScanner'
 import './App.css'
 
 type ReturnPage = 'app' | 'my-stash' | 'find' | 'supply-details'
@@ -28,6 +30,8 @@ type ReturnPage = 'app' | 'my-stash' | 'find' | 'supply-details'
 type AddSupplyRouteState = {
   returnTo?: ReturnPage
   entryId?: string
+  barcode?: string
+  catalogProduct?: CatalogProduct
 }
 
 function App() {
@@ -670,17 +674,80 @@ function AppRoutes() {
               }}
               onAddSupply={() => openAddSupply('app')}
               onFind={() => navigate('/find')}
-              onScanSupply={() =>
-                openAddSupply(
-                  'app',
-                  'Barcode scanning will be connected in a later step. You can enter the product details manually for now.',
-                )
-              }
+              onScanSupply={() => navigate('/scan')}
               onNotice={setDashboardNotice}
               onSettings={openSettings}
               onSignOut={handleSignOut}
               isSubmitting={isSubmitting}
               notice={dashboardNotice}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/scan"
+        element={
+          session ? (
+            <BarcodeScanner
+              onBack={() => navigate('/app')}
+              onSettings={openSettings}
+              onManualEntry={(barcode) => {
+                const cleanedBarcode = barcode.trim()
+
+                if (!cleanedBarcode) {
+                  navigate('/add-supply', {
+                    state: {
+                      returnTo: 'app',
+                      barcode: '',
+                    } satisfies AddSupplyRouteState,
+                  })
+                  return
+                }
+
+                navigate('/catalog-lookup', {
+                  state: { barcode: cleanedBarcode },
+                })
+              }}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/catalog-lookup"
+        element={
+          session ? (
+            <CatalogLookup
+              barcode={
+                (location.state as { barcode?: string } | null)?.barcode ?? ''
+              }
+              onBack={() => navigate('/scan')}
+              onSettings={openSettings}
+              onEnterManually={() => {
+                const state = location.state as { barcode?: string } | null
+                navigate('/add-supply', {
+                  state: {
+                    returnTo: 'app',
+                    barcode: state?.barcode ?? '',
+                  } satisfies AddSupplyRouteState,
+                })
+              }}
+              onUseProduct={(catalogProduct) => {
+                navigate('/add-supply', {
+                  state: {
+                    returnTo: 'app',
+                    barcode:
+                      (location.state as { barcode?: string } | null)
+                        ?.barcode ?? '',
+                    catalogProduct,
+                  } satisfies AddSupplyRouteState,
+                })
+              }}
             />
           ) : (
             <Navigate to="/" replace />
@@ -751,6 +818,8 @@ function AppRoutes() {
           session ? (
             <AddSupply
               entryId={editingEntryId}
+              initialBarcode={addSupplyState?.barcode}
+              initialCatalogProduct={addSupplyState?.catalogProduct}
               onBack={() => {
                 if (addSupplyReturnTo === 'supply-details' && editingEntryId) {
                   navigate(`/supply/${editingEntryId}`)

@@ -5,6 +5,7 @@ import {
   type ProductIdentity,
 } from '../utils/productMatching'
 import Header from '../components/layout/Header'
+import type { CatalogProduct } from './CatalogLookup'
 import '../styles/AddSupply.css'
 
 interface AddSupplyProps {
@@ -13,6 +14,8 @@ interface AddSupplyProps {
   onSettings: () => void
   notice?: string
   entryId?: string
+  initialBarcode?: string
+  initialCatalogProduct?: CatalogProduct
 }
 
 type FiberInput = {
@@ -94,6 +97,16 @@ const quantityUnits = [
 ]
 const weightUnits = ['oz', 'g', 'lb', 'kg']
 const lengthUnits = ['yd', 'm', 'ft']
+const yarnWeightOptions = [
+  { value: '0', label: 'Lace (0)' },
+  { value: '1', label: 'Super Fine (1)' },
+  { value: '2', label: 'Fine (2)' },
+  { value: '3', label: 'Light (3)' },
+  { value: '4', label: 'Medium (4)' },
+  { value: '5', label: 'Bulky (5)' },
+  { value: '6', label: 'Super Bulky (6)' },
+  { value: '7', label: 'Jumbo (7)' },
+]
 
 function AddSupply({
   onBack,
@@ -101,28 +114,64 @@ function AddSupply({
   onSettings,
   notice,
   entryId,
+  initialBarcode = '',
+  initialCatalogProduct,
 }: AddSupplyProps) {
   const isEditing = Boolean(entryId)
 
-  const [category, setCategory] = useState('')
-  const [productName, setProductName] = useState('')
-  const [brand, setBrand] = useState('')
-  const [color, setColor] = useState('')
+  const [category, setCategory] = useState(
+    initialCatalogProduct?.category ?? '',
+  )
+  const [productName, setProductName] = useState(
+    initialCatalogProduct?.productName ?? '',
+  )
+  const [brand, setBrand] = useState(initialCatalogProduct?.brand ?? '')
+  const [color, setColor] = useState(initialCatalogProduct?.color ?? '')
   const [colorFamily, setColorFamily] = useState('other_unclassified')
-  const [colorNumber, setColorNumber] = useState('')
-  const [barcode, setBarcode] = useState('')
+  const [colorNumber, setColorNumber] = useState(
+    initialCatalogProduct?.colorNumber ?? '',
+  )
+  const [barcode, setBarcode] = useState(initialBarcode ?? '')
+  const [productVariantId] = useState<string | null>(
+    initialCatalogProduct?.productVariantId ?? null,
+  )
   const [quantity, setQuantity] = useState('1')
   const [quantityUnit, setQuantityUnit] = useState('units')
-  const [weightSize, setWeightSize] = useState('')
-  const [weightUnit, setWeightUnit] = useState('')
-  const [lengthValue, setLengthValue] = useState('')
-  const [lengthUnit, setLengthUnit] = useState('yd')
+  const [weightSize, setWeightSize] = useState(
+    initialCatalogProduct?.weightSize ?? '',
+  )
+  const [yarnWeight, setYarnWeight] = useState(
+    initialCatalogProduct?.yarnWeight ?? '',
+  )
+  const [weightUnit, setWeightUnit] = useState(
+    initialCatalogProduct?.weightUnit ?? '',
+  )
+  const [lengthValue, setLengthValue] = useState(
+    initialCatalogProduct?.lengthValue ?? '',
+  )
+  const [lengthUnit, setLengthUnit] = useState(
+    initialCatalogProduct?.lengthUnit ?? 'yd',
+  )
   const [dyeLot, setDyeLot] = useState('')
   const [storageLocation, setStorageLocation] = useState('')
   const [notes, setNotes] = useState('')
-  const [fibers, setFibers] = useState<FiberInput[]>([])
+
+  const initialFibers = initialCatalogProduct?.fibers ?? []
+
+  const [fibers, setFibers] = useState<FiberInput[]>(
+    initialFibers.map((fiber, index) => ({
+      id: index + 1,
+      name:
+        fiberOptions.includes(fiber.fiberName) && fiber.fiberName !== 'Other'
+          ? fiber.fiberName
+          : 'Other',
+      customName: fiberOptions.includes(fiber.fiberName) ? '' : fiber.fiberName,
+      percentage: fiber.percentage,
+    })),
+  )
+
   const [originalFiberRows, setOriginalFiberRows] = useState<StoredFiber[]>([])
-  const [nextFiberId, setNextFiberId] = useState(1)
+  const [nextFiberId, setNextFiberId] = useState(initialFibers.length + 1)
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [errorMessage, setErrorMessage] = useState('')
@@ -136,6 +185,7 @@ function AddSupply({
   const [pendingEntryValues, setPendingEntryValues] = useState<{
     category: string
     product_name: string
+    product_variant_id?: string | null
     brand: string | null
     color: string
     color_family: string
@@ -169,12 +219,15 @@ function AddSupply({
       setIsLoadingEntry(true)
       setHasEntryLoadError(false)
       setErrorMessage('')
+      if (!entryId) return
+
+      const currentEntryId = entryId
 
       try {
         const { data: entry, error: entryError } = await supabase
           .from('stash_entries')
           .select('*')
-          .eq('id', entryId)
+          .eq('id', currentEntryId)
           .single()
 
         if (entryError) throw entryError
@@ -182,7 +235,7 @@ function AddSupply({
         const { data: fiberData, error: fiberError } = await supabase
           .from('stash_entry_fibers')
           .select('stash_entry_id, fiber_name, percentage, sort_order')
-          .eq('stash_entry_id', entryId)
+          .eq('stash_entry_id', currentEntryId)
           .order('sort_order', { ascending: true })
 
         if (fiberError) throw fiberError
@@ -200,6 +253,7 @@ function AddSupply({
         setQuantityUnit(entry.quantity_unit ?? 'units')
         setWeightSize(entry.weight_size ?? '')
         setWeightUnit(entry.weight_unit ?? '')
+        setYarnWeight(entry.yarn_weight ?? '')
         setLengthValue(
           entry.length_value === null || entry.length_value === undefined
             ? ''
@@ -568,11 +622,13 @@ function AddSupply({
         quantity_unit: quantityUnit,
         weight_size: weightSize.trim() || null,
         weight_unit: weightSize.trim() ? weightUnit || null : null,
+        yarn_weight: category === 'yarn' ? yarnWeight || null : null,
         length_value: lengthValue.trim() ? Number(lengthValue) : null,
         length_unit: lengthValue.trim() ? lengthUnit : null,
         dye_lot: dyeLot.trim() || null,
         storage_location: storageLocation.trim() || null,
         notes: notes.trim() || null,
+        ...(entryId ? {} : { product_variant_id: productVariantId }),
       }
 
       if (entryId) {
@@ -1130,15 +1186,33 @@ function AddSupply({
                 <p>These details are optional.</p>
               </div>
 
+              {category === 'yarn' && (
+                <div className="add-supply-field">
+                  <label htmlFor="supply-yarn-weight">Yarn Weight</label>
+                  <select
+                    id="supply-yarn-weight"
+                    value={yarnWeight}
+                    onChange={(event) => setYarnWeight(event.target.value)}
+                  >
+                    <option value="">Choose yarn weight</option>
+                    {yarnWeightOptions.map((option) => (
+                      <option value={option.value} key={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="add-supply-two-column">
                 <div className="add-supply-field">
-                  <label htmlFor="supply-weight">Weight / Size</label>
+                  <label htmlFor="supply-weight">Skein / Package Weight</label>
                   <input
                     id="supply-weight"
                     type="text"
                     value={weightSize}
                     onChange={(event) => setWeightSize(event.target.value)}
-                    placeholder="e.g. 100"
+                    placeholder="e.g. 5"
                   />
                 </div>
                 <div className="add-supply-field">

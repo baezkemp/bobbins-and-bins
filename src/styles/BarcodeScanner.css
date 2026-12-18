@@ -1,0 +1,175 @@
+/* Barcode scanner page */
+
+.barcode-scanner-page {
+  min-height: 100vh;
+  padding: 28px 24px 64px;
+  background: var(--cream);
+  color: var(--charcoal);
+}
+
+.barcode-scanner-shell {
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.barcode-scanner-heading {
+  padding: 38px 0 28px;
+}
+
+.barcode-scanner-heading h1 {
+  margin: 8px 0;
+  font-family: var(--heading-font);
+  font-size: clamp(32px, 5vw, 42px);
+  font-weight: 600;
+}
+
+.barcode-scanner-heading p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.barcode-scanner-eyebrow {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.barcode-scanner-card,
+.barcode-manual-section {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.barcode-scanner-instruction {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.barcode-scanner-instruction h2,
+.barcode-manual-section h2 {
+  font-family: var(--heading-font);
+  font-size: 22px;
+}
+
+.barcode-scanner-instruction p,
+.barcode-manual-section p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Camera preview */
+
+.barcode-reader-frame {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #282522;
+}
+
+#barcode-reader {
+  width: 100%;
+  min-height: 220px;
+}
+
+#barcode-reader video {
+  width: 100% !important;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+#barcode-reader__scan_region {
+  min-height: 220px;
+}
+
+/* Scanner feedback */
+
+.barcode-scanner-error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #fbefeb;
+  color: #963f32;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.barcode-scanner-result {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(168, 180, 154, 0.2);
+}
+
+.barcode-scanner-result span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.barcode-scanner-result strong {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+
+/* Actions and manual barcode entry */
+
+.barcode-scanner-actions,
+.barcode-manual-section {
+  margin-top: 20px;
+}
+
+.barcode-scanner-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barcode-scanner-actions .button,
+.barcode-manual-section .button {
+  width: 100%;
+}
+
+.barcode-manual-section input {
+  width: 100%;
+  min-height: 46px;
+  margin: 12px 0;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--charcoal);
+}
+
+.barcode-manual-link {
+  display: block;
+  margin: 18px auto 0;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--terracotta);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .barcode-scanner-page {
+    padding: 18px 16px 40px;
+  }
+
+  .barcode-scanner-card,
+  .barcode-manual-section {
+    padding: 19px 16px;
+  }
+
+  #barcode-reader,
+  #barcode-reader__scan_region {
+    min-height: 190px;
+  }
+}

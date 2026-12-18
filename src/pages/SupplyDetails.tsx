@@ -17,6 +17,7 @@ type SupplyEntry = {
   quantity_unit: string | null
   weight_size: string | null
   weight_unit: string | null
+  yarn_weight: string | null
   length_value: number | null
   length_unit: string | null
   dye_lot: string | null
@@ -62,6 +63,17 @@ const colorFamilyLabels: Record<string, string> = {
   multicolor: 'Multicolor',
   natural_undyed: 'Natural / Undyed',
   other_unclassified: 'Other / Unclassified',
+}
+
+const yarnWeightLabels: Record<string, string> = {
+  '0': '0 - Lace',
+  '1': '1 - Super Fine',
+  '2': '2 - Fine',
+  '3': '3 - Light',
+  '4': '4 - Medium',
+  '5': '5 - Bulky',
+  '6': '6 - Super Bulky',
+  '7': '7 - Jumbo',
 }
 
 function SupplyDetails({
@@ -263,11 +275,18 @@ function SupplyDetails({
           <h2>Specifications</h2>
           <div className="supply-details-grid">
             {detail(
-              'Weight',
+              'Skein / Package Weight',
               entry.weight_size
                 ? `${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`
                 : null,
             )}
+            {entry.category === 'yarn' &&
+              detail(
+                'Yarn Weight',
+                entry.yarn_weight
+                  ? (yarnWeightLabels[entry.yarn_weight] ?? entry.yarn_weight)
+                  : null,
+              )}
             {detail(
               'Length',
               entry.length_value !== null
@@ -280,6 +299,7 @@ function SupplyDetails({
             )}
           </div>
           {entry.weight_size === null &&
+            entry.yarn_weight === null &&
             entry.length_value === null &&
             fiberDescription.length === 0 && (
               <p className="supply-details-empty">
