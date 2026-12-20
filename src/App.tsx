@@ -21,6 +21,7 @@ import Settings from './pages/Settings'
 import SupplyDetails from './pages/SupplyDetails'
 import CategorySetup, { type StashCategory } from './pages/CategorySetup'
 import CatalogLookup, { type CatalogProduct } from './pages/CatalogLookup'
+import CatalogReview from './pages/CatalogReview'
 import ResetPassword from './pages/ResetPassword'
 import BarcodeScanner from './pages/BarcodeScanner'
 import './App.css'
@@ -869,6 +870,25 @@ function AppRoutes() {
           )
         }
       />
+
+      <Route
+        path="/catalog-review"
+        element={
+          session ? (
+            session.user.app_metadata?.role === 'admin' ? (
+              <CatalogReview
+                onBack={() => navigate('/app')}
+                onSettings={openSettings}
+              />
+            ) : (
+              <Navigate to="/app" replace />
+            )
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

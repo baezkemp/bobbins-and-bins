@@ -176,6 +176,7 @@ function AddSupply({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [errorMessage, setErrorMessage] = useState('')
   const [isSaving, setIsSaving] = useState(false)
+  const [submitToCatalog, setSubmitToCatalog] = useState(false)
   const [isLoadingEntry, setIsLoadingEntry] = useState(Boolean(entryId))
   const [hasEntryLoadError, setHasEntryLoadError] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -429,6 +430,81 @@ function AddSupply({
       }))
   }
 
+  async function submitProductToCatalog(userId: string) {
+    if (!submitToCatalog || isEditing) return
+
+    const submittedBarcode = barcode.trim()
+
+    // Recheck the shared catalog in case another user added this barcode
+    // while the current user was entering the product information.
+    if (submittedBarcode) {
+      const { data: existingVariant, error: lookupError } = await supabase
+        .from('product_variants')
+        .select('id')
+        .eq('barcode', submittedBarcode)
+        .maybeSingle()
+
+      if (lookupError) throw lookupError
+
+      if (existingVariant) {
+        setErrorMessage(
+          'This barcode is now in the Shared Catalog. Your supply was saved to My Stash, but a duplicate catalog submission was not created.',
+        )
+        return
+      }
+
+      const { data: pendingSubmission, error: pendingError } = await supabase
+        .from('catalog_submissions')
+        .select('id')
+        .eq('status', 'pending')
+        .contains('submitted_data', { barcode: submittedBarcode })
+        .limit(1)
+        .maybeSingle()
+
+      if (pendingError) throw pendingError
+
+      if (pendingSubmission) {
+        setErrorMessage(
+          'A submission for this barcode is already awaiting review. Your supply was saved to My Stash.',
+        )
+        return
+      }
+    }
+
+    const submittedData = {
+      category,
+      product_name: productName.trim(),
+      brand: brand.trim() || null,
+      color: color.trim(),
+      color_number: colorNumber.trim() || null,
+      barcode: submittedBarcode || null,
+      weight_size: weightSize.trim() || null,
+      weight_unit: weightSize.trim() ? weightUnit || null : null,
+      yarn_weight: category === 'yarn' ? yarnWeight || null : null,
+      length_value: lengthValue.trim() ? Number(lengthValue) : null,
+      length_unit: lengthValue.trim() ? lengthUnit : null,
+      fibers: fibers
+        .map((fiber) => ({
+          fiber_name:
+            fiber.name === 'Other'
+              ? fiber.customName.trim()
+              : fiber.name.trim(),
+          percentage: fiber.percentage.trim() ? Number(fiber.percentage) : null,
+        }))
+        .filter((fiber) => fiber.fiber_name),
+    }
+
+    const { error: submissionError } = await supabase
+      .from('catalog_submissions')
+      .insert({
+        user_id: userId,
+        submitted_data: submittedData,
+        status: 'pending',
+      })
+
+    if (submissionError) throw submissionError
+  }
+
   async function insertInventoryEntry(
     userId: string,
     productGroupId: string,
@@ -560,6 +636,8 @@ function AddSupply({
           )
         }
       }
+
+      await submitProductToCatalog(userData.user.id)
 
       onSaved()
     } catch (error) {
@@ -739,6 +817,7 @@ function AddSupply({
         if (productError) throw productError
 
         await insertInventoryEntry(userData.user.id, newProduct.id, entryValues)
+        await submitProductToCatalog(userData.user.id)
       }
 
       onSaved()
@@ -1289,6 +1368,30 @@ function AddSupply({
               <div className="add-supply-save-error" role="alert">
                 {errorMessage}
               </div>
+            )}
+
+            {!isEditing && (
+              <label className="add-supply-catalog-option">
+                <input
+                  type="checkbox"
+                  checked={submitToCatalog}
+                  onChange={(event) => setSubmitToCatalog(event.target.checked)}
+                  disabled={isSaving}
+                />
+                <span className="add-supply-catalog-option-content">
+                  <span className="add-supply-catalog-option-heading">
+                    <strong>Help grow the Shared Catalog</strong>
+                    <span className="add-supply-catalog-optional">
+                      OPTIONAL
+                    </span>
+                  </span>
+                  <span className="add-supply-catalog-option-description">
+                    Also submit this product to the Shared Catalog for review.
+                    Your product information helps other makers find their
+                    supplies. Your personal stash details remain private.
+                  </span>
+                </span>
+              </label>
             )}
 
             <div className="add-supply-actions">
