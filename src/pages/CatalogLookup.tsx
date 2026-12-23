@@ -9,6 +9,7 @@ export type CatalogProduct = {
   productName: string
   brand: string
   color: string
+  colorFamily: string
   colorNumber: string
   weightSize: string
   weightUnit: string
@@ -29,6 +30,7 @@ type CatalogLookupProps = {
 type CatalogRow = {
   id: string
   color: string
+  color_family: string
   color_number: string | null
   barcode: string
   products: {
@@ -53,6 +55,24 @@ const categoryLabels: Record<string, string> = {
   embroidery_floss: 'Embroidery Floss',
   crochet_thread: 'Crochet Thread',
   sewing_thread: 'Sewing Thread',
+}
+
+const colorFamilyLabels: Record<string, string> = {
+  red: 'Red',
+  orange: 'Orange',
+  yellow: 'Yellow',
+  green: 'Green',
+  blue: 'Blue',
+  purple: 'Purple',
+  pink: 'Pink',
+  brown: 'Brown',
+  black: 'Black',
+  white_cream: 'White / Cream',
+  gray: 'Gray',
+  metallic: 'Metallic',
+  multicolor: 'Multicolor',
+  natural_undyed: 'Natural / Undyed',
+  other_unclassified: 'Other / Unclassified',
 }
 
 const yarnWeightOptions = [
@@ -92,6 +112,7 @@ function CatalogLookup({
             `
             id,
             color,
+            color_family,
             color_number,
             barcode,
             products (
@@ -144,6 +165,7 @@ function CatalogLookup({
           productName: catalogProduct.product_name,
           brand: catalogProduct.brand ?? '',
           color: row.color,
+          colorFamily: row.color_family,
           colorNumber: row.color_number ?? '',
           weightSize:
             catalogProduct.weight_size === null
@@ -247,6 +269,15 @@ function CatalogLookup({
                   <dt>Color</dt>
                   <dd>{product.color}</dd>
                 </div>
+
+                <div>
+                  <dt>Color family</dt>
+                  <dd>
+                    {colorFamilyLabels[product.colorFamily] ??
+                      'Other / Unclassified'}
+                  </dd>
+                </div>
+
                 {product.colorNumber && (
                   <div>
                     <dt>Color number</dt>

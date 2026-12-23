@@ -23,6 +23,7 @@ type SortOption =
 type SettingsProps = {
   onBack: () => void
   onDefaultViewChange: (view: StashView) => void
+  onCatalogReview: () => void
 }
 
 const viewOptions: { value: StashView; label: string }[] = [
@@ -43,9 +44,11 @@ const sortOptions: { value: SortOption; label: string }[] = [
 export default function Settings({
   onBack,
   onDefaultViewChange,
+  onCatalogReview,
 }: SettingsProps) {
   const [userId, setUserId] = useState('')
   const [email, setEmail] = useState('')
+  const [isAdmin, setIsAdmin] = useState(false)
   const [enabledCategories, setEnabledCategories] = useState<StashCategory[]>(
     [],
   )
@@ -75,6 +78,8 @@ export default function Settings({
         if (!authData.user) throw new Error('Please sign in to view Settings.')
 
         const currentUserId = authData.user.id
+
+        setIsAdmin(authData.user.app_metadata?.role === 'admin')
 
         const [categoryResult, preferenceResult] = await Promise.all([
           supabase
@@ -379,6 +384,29 @@ export default function Settings({
                 update.
               </p>
             </section>
+
+            {isAdmin && (
+              <section className="settings-panel">
+                <div className="settings-section-heading">
+                  <div>
+                    <p className="settings-eyebrow">Administration</p>
+                    <h2>Admin Tools</h2>
+                  </div>
+                </div>
+
+                <p className="settings-description">
+                  Manage submissions to the Bobbins &amp; Bins Shared Catalog.
+                </p>
+
+                <button
+                  className="button button-primary"
+                  type="button"
+                  onClick={onCatalogReview}
+                >
+                  Catalog Review
+                </button>
+              </section>
+            )}
 
             <section className="settings-panel settings-placeholder">
               <div className="settings-section-heading">

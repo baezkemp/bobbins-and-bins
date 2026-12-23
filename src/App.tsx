@@ -860,6 +860,7 @@ function AppRoutes() {
           session ? (
             <Settings
               onDefaultViewChange={setStashView}
+              onCatalogReview={() => navigate('/catalog-review')}
               onBack={() => {
                 const state = location.state as { returnTo?: string } | null
                 navigate(state?.returnTo || '/app')

@@ -121,6 +121,7 @@ export type Database = {
         Row: {
           barcode: string | null
           color: string
+          color_family: string
           color_number: string | null
           created_at: string
           id: string
@@ -130,6 +131,7 @@ export type Database = {
         Insert: {
           barcode?: string | null
           color: string
+          color_family?: string
           color_number?: string | null
           created_at?: string
           id?: string
@@ -138,6 +140,7 @@ export type Database = {
         Update: {
           barcode?: string | null
           color?: string
+          color_family?: string
           color_number?: string | null
           created_at?: string
           id?: string

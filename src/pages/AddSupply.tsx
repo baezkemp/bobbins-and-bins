@@ -127,7 +127,9 @@ function AddSupply({
   )
   const [brand, setBrand] = useState(initialCatalogProduct?.brand ?? '')
   const [color, setColor] = useState(initialCatalogProduct?.color ?? '')
-  const [colorFamily, setColorFamily] = useState('other_unclassified')
+  const [colorFamily, setColorFamily] = useState(
+    initialCatalogProduct?.colorFamily ?? 'other_unclassified',
+  )
   const [colorNumber, setColorNumber] = useState(
     initialCatalogProduct?.colorNumber ?? '',
   )
@@ -476,6 +478,7 @@ function AddSupply({
       product_name: productName.trim(),
       brand: brand.trim() || null,
       color: color.trim(),
+      color_family: colorFamily,
       color_number: colorNumber.trim() || null,
       barcode: submittedBarcode || null,
       weight_size: weightSize.trim() || null,

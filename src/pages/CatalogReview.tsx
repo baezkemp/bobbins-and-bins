@@ -12,6 +12,7 @@ type SubmissionData = {
   brand?: string | null
   category?: string
   color?: string
+  color_family?: string | null
   color_number?: string | null
   barcode?: string | null
   product_name?: string
@@ -41,6 +42,24 @@ const categoryLabels: Record<string, string> = {
   embroidery_floss: 'Embroidery Floss',
   crochet_thread: 'Crochet Thread',
   sewing_thread: 'Sewing Thread',
+}
+
+const colorFamilyLabels: Record<string, string> = {
+  red: 'Red',
+  orange: 'Orange',
+  yellow: 'Yellow',
+  green: 'Green',
+  blue: 'Blue',
+  purple: 'Purple',
+  pink: 'Pink',
+  brown: 'Brown',
+  black: 'Black',
+  white_cream: 'White / Cream',
+  gray: 'Gray',
+  metallic: 'Metallic',
+  multicolor: 'Multicolor',
+  natural_undyed: 'Natural / Undyed',
+  other_unclassified: 'Other / Unclassified',
 }
 
 const yarnWeightLabels: Record<string, string> = {
@@ -176,7 +195,7 @@ function CatalogReview({ onBack, onSettings }: CatalogReviewProps) {
       return next
     })
 
-    await loadSubmissions()
+    await updateSubmissions(false)
   }
 
   function renderProductDetails(data: SubmissionData) {
@@ -185,6 +204,12 @@ function CatalogReview({ onBack, onSettings }: CatalogReviewProps) {
       ['Brand', data.brand || '—'],
       ['Product', data.product_name || '—'],
       ['Color', data.color || '—'],
+      [
+        'Color family',
+        colorFamilyLabels[data.color_family ?? ''] ??
+          data.color_family ??
+          'Other / Unclassified',
+      ],
       ['Color number', data.color_number || '—'],
       ['Barcode', data.barcode || '—'],
       [
