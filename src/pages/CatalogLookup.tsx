@@ -4,7 +4,8 @@ import Header from '../components/layout/Header'
 import '../styles/CatalogLookup.css'
 
 export type CatalogProduct = {
-  productVariantId: string
+  productVariantId: string | null
+  source: 'shared' | 'external'
   category: string
   productName: string
   brand: string
@@ -139,6 +140,23 @@ function CatalogLookup({
         if (!active) return
 
         if (!data) {
+          const { data: externalData, error: externalError } =
+            await supabase.functions.invoke('lookup-barcode', {
+              body: { barcode },
+            })
+
+          if (externalError) throw externalError
+          if (!active) return
+
+          if (externalData?.found && externalData.product) {
+            setProduct({
+              ...externalData.product,
+              source: 'external',
+            } as CatalogProduct)
+            setStatus('found')
+            return
+          }
+
           setStatus('not-found')
           return
         }
@@ -161,6 +179,7 @@ function CatalogLookup({
 
         setProduct({
           productVariantId: row.id,
+          source: 'shared',
           category: catalogProduct.category,
           productName: catalogProduct.product_name,
           brand: catalogProduct.brand ?? '',
@@ -203,15 +222,13 @@ function CatalogLookup({
 
         <section className="catalog-lookup-content">
           <p className="catalog-lookup-eyebrow">Barcode lookup</p>
-          <h1>Checking the Bobbins &amp; Bins catalog</h1>
+          <h1>Looking up your product</h1>
           <p className="catalog-lookup-barcode">
             Barcode: <strong>{barcode || 'Not provided'}</strong>
           </p>
 
           {status === 'loading' && (
-            <p role="status">
-              Looking for this product in the shared catalog...
-            </p>
+            <p role="status">Looking up your product...</p>
           )}
 
           {status === 'error' && (
@@ -236,11 +253,11 @@ function CatalogLookup({
 
           {status === 'not-found' && (
             <div className="catalog-lookup-message">
-              <h2>No catalog match found</h2>
+              <h2>We couldn't identify this product</h2>
               <p>
-                This barcode isn't in the Bobbins &amp; Bins catalog yet. You
-                can enter the product details manually. The barcode will be
-                carried into your new stash entry.
+                We couldn't find a match for this barcode. You can enter the
+                product details manually, and the barcode will be carried into
+                your new stash entry.
               </p>
               <button
                 className="button button-primary"
@@ -254,7 +271,17 @@ function CatalogLookup({
 
           {status === 'found' && product && (
             <div className="catalog-product-card">
-              <p className="catalog-product-match">Catalog match found</p>
+              <p className="catalog-product-match">
+                {product.source === 'external'
+                  ? 'Possible product match'
+                  : 'Product found!'}
+              </p>
+              {product.source === 'external' && (
+                <p className="catalog-lookup-help">
+                  Product information provided by an external database. Please
+                  review these details before continuing.
+                </p>
+              )}
               <h2>{product.productName}</h2>
               {product.brand && <p>{product.brand}</p>}
 

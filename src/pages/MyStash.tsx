@@ -445,7 +445,11 @@ function MyStash({
       }
 
       const quantitySummary = [...quantities.values()]
-        .map(({ label, total }) => `${total} ${label}`)
+        .map(({ label, total }) => {
+          const displayLabel = total === 1 ? label.replace(/s$/i, '') : label
+
+          return `${total} ${displayLabel}`
+        })
         .join(' · ')
 
       // Summarize dye lots without treating unknown lots as identical
@@ -543,7 +547,10 @@ function MyStash({
   }
 
   function quantityLabel(entry: StashEntry) {
-    return `${entry.quantity} ${entry.quantity_unit ?? 'units'}`
+    const label = entry.quantity_unit ?? 'units'
+    const displayLabel = entry.quantity === 1 ? label.replace(/s$/i, '') : label
+
+    return `${entry.quantity} ${displayLabel}`
   }
 
   function openDeleteConfirmation(entry: StashEntry) {
