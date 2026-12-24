@@ -1,75 +1,44 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Bobbins & Bins
 
-Currently, two official plugins are available:
+**For every skein, spool & stitch.**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Bobbins & Bins is a full-stack craft supply inventory application designed to help makers organize, track, and find the materials in their collections. The project was inspired by two features that were difficult to find together in existing inventory apps: barcode scanning for faster product entry and the ability to manage multiple types of craft fibers in one place. Built around the needs of makers who work across different fiber crafts, the application brings those supplies together in a single inventory.
 
-## React Compiler
+## Overview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The application allows users to create an account, manage a personal supply inventory, and keep track of product details such as brand, color, quantity, fiber content, dye lot, and storage location.
 
-## Expanding the ESLint configuration
+A barcode lookup feature connects users to an existing shared product catalog or an external product database, reducing the amount of information they need to enter manually.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Features
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **User authentication:** Account creation, sign-in, email confirmation, and password recovery using Supabase Auth.
+- **Inventory management:** Add, edit, view, and organize individual craft supply entries.
+- **Multiple supply categories:** Supports yarn, embroidery floss, crochet thread, and sewing thread.
+- **Detailed product information:** Track brand, color, color family, color number, quantity, weight, length, fiber composition, dye lot, storage location, and notes.
+- **Barcode scanning and lookup:** Scan product barcodes using a device camera or enter them manually.
+- **Shared product catalog:** Look up existing product information and submit new products for review before they are added to the shared catalog.
+- **External barcode lookup:** Uses the UPCitemdb API as a fallback when a barcode isn't found in the shared catalog. Retrieved information can be reviewed and corrected before saving.
+- **Inventory search and organization:** Search supplies by product, brand, color, barcode, and storage location. Filter by category and customize inventory display preferences.
+- **Responsive interface:** Designed for use across desktop and mobile devices.
+- **Account and inventory preferences:** Configure visible supply categories and preferred inventory views and sorting.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Technologies
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Frontend:** React, TypeScript, Vite
+- **Routing:** React Router
+- **Backend and database:** Supabase, PostgreSQL
+- **Authentication:** Supabase Auth
+- **Barcode scanning:** html5-qrcode
+- **External product data:** UPCitemdb API
+- **Styling:** CSS
+- **Deployment:** GitHub Pages and GitHub Actions
 
-```
+## Development Context
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Independently designed and developed as a full-stack application, from database structure and authentication through frontend features and deployment.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Development work includes relational database design, SQL migrations, row-level security, Supabase Edge Functions, API integration, form validation, data management, and responsive UI development.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+AI-assisted development tools were used as an aid during implementation and troubleshooting, with code reviewed, tested, and validated throughout development.
