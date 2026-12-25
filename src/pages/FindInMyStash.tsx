@@ -141,6 +141,7 @@ function FindInMyStash({
         entry.color_family,
         colorFamilyLabel,
         entry.color_number,
+        entry.dye_lot,
         entry.barcode,
         entry.storage_location,
       ]
@@ -204,7 +205,7 @@ function FindInMyStash({
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search brand, product, color, or barcode..."
+            placeholder="Search brand, product, color, dye lot or barcode..."
             ariaLabel="Search your stash"
           />
 
