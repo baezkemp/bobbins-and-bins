@@ -15,6 +15,8 @@ export type CatalogProduct = {
   weightSize: string
   weightUnit: string
   yarnWeight: string
+  recommendedNeedleSize: string
+  recommendedHookSize: string
   lengthValue: string
   lengthUnit: string
   fibers: { fiberName: string; percentage: string }[]
@@ -41,6 +43,8 @@ type CatalogRow = {
     weight_size: string | number | null
     weight_unit: string | null
     yarn_weight: string | null
+    recommended_needle_size: string | null
+    recommended_hook_size: string | null
     length_value: string | number | null
     length_unit: string | null
     product_fibers: {
@@ -123,6 +127,8 @@ function CatalogLookup({
               weight_size,
               weight_unit,
               yarn_weight,
+              recommended_needle_size,
+              recommended_hook_size,
               length_value,
               length_unit,
               product_fibers (
@@ -192,6 +198,8 @@ function CatalogLookup({
               : String(catalogProduct.weight_size),
           weightUnit: catalogProduct.weight_unit ?? '',
           yarnWeight: catalogProduct.yarn_weight ?? '',
+          recommendedNeedleSize: catalogProduct.recommended_needle_size ?? '',
+          recommendedHookSize: catalogProduct.recommended_hook_size ?? '',
           lengthValue:
             catalogProduct.length_value === null
               ? ''

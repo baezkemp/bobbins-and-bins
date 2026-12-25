@@ -95,8 +95,11 @@ const quantityUnits = [
   'spools',
   'bobbins',
 ]
+
 const weightUnits = ['oz', 'g', 'lb', 'kg']
+
 const lengthUnits = ['yd', 'm', 'ft']
+
 const yarnWeightOptions = [
   { value: '0', label: 'Lace (0)' },
   { value: '1', label: 'Super Fine (1)' },
@@ -144,6 +147,12 @@ function AddSupply({
   )
   const [yarnWeight, setYarnWeight] = useState(
     initialCatalogProduct?.yarnWeight ?? '',
+  )
+  const [recommendedNeedleSize, setRecommendedNeedleSize] = useState(
+    initialCatalogProduct?.recommendedNeedleSize ?? '',
+  )
+  const [recommendedHookSize, setRecommendedHookSize] = useState(
+    initialCatalogProduct?.recommendedHookSize ?? '',
   )
   const [weightUnit, setWeightUnit] = useState(
     initialCatalogProduct?.weightUnit ?? '',
@@ -198,6 +207,9 @@ function AddSupply({
     quantity_unit: string
     weight_size: string | null
     weight_unit: string | null
+    yarn_weight: string | null
+    recommended_needle_size: string | null
+    recommended_hook_size: string | null
     length_value: number | null
     length_unit: string | null
     dye_lot: string | null
@@ -257,6 +269,8 @@ function AddSupply({
         setWeightSize(entry.weight_size ?? '')
         setWeightUnit(entry.weight_unit ?? '')
         setYarnWeight(entry.yarn_weight ?? '')
+        setRecommendedNeedleSize(entry.recommended_needle_size ?? '')
+        setRecommendedHookSize(entry.recommended_hook_size ?? '')
         setLengthValue(
           entry.length_value === null || entry.length_value === undefined
             ? ''
@@ -484,6 +498,12 @@ function AddSupply({
       weight_size: weightSize.trim() || null,
       weight_unit: weightSize.trim() ? weightUnit || null : null,
       yarn_weight: category === 'yarn' ? yarnWeight || null : null,
+      recommended_needle_size:
+        category === 'yarn' ? recommendedNeedleSize.trim() || null : null,
+      recommended_hook_size:
+        category === 'yarn' || category === 'crochet_thread'
+          ? recommendedHookSize.trim() || null
+          : null,
       length_value: lengthValue.trim() ? Number(lengthValue) : null,
       length_unit: lengthValue.trim() ? lengthUnit : null,
       fibers: fibers
@@ -704,6 +724,12 @@ function AddSupply({
         weight_size: weightSize.trim() || null,
         weight_unit: weightSize.trim() ? weightUnit || null : null,
         yarn_weight: category === 'yarn' ? yarnWeight || null : null,
+        recommended_needle_size:
+          category === 'yarn' ? recommendedNeedleSize.trim() || null : null,
+        recommended_hook_size:
+          category === 'yarn' || category === 'crochet_thread'
+            ? recommendedHookSize.trim() || null
+            : null,
         length_value: lengthValue.trim() ? Number(lengthValue) : null,
         length_unit: lengthValue.trim() ? lengthUnit : null,
         dye_lot: dyeLot.trim() || null,
@@ -1283,6 +1309,40 @@ function AddSupply({
                       </option>
                     ))}
                   </select>
+                </div>
+              )}
+
+              {(category === 'yarn' || category === 'crochet_thread') && (
+                <div className="add-supply-field">
+                  <label htmlFor="supply-hook-size">
+                    Recommended Hook Size
+                  </label>
+                  <input
+                    id="supply-hook-size"
+                    type="text"
+                    value={recommendedHookSize}
+                    onChange={(event) =>
+                      setRecommendedHookSize(event.target.value)
+                    }
+                    placeholder="e.g. H/8 (5 mm)"
+                  />
+                </div>
+              )}
+
+              {category === 'yarn' && (
+                <div className="add-supply-field">
+                  <label htmlFor="supply-needle-size">
+                    Recommended Needle Size
+                  </label>
+                  <input
+                    id="supply-needle-size"
+                    type="text"
+                    value={recommendedNeedleSize}
+                    onChange={(event) =>
+                      setRecommendedNeedleSize(event.target.value)
+                    }
+                    placeholder="e.g. US 8 (5 mm)"
+                  />
                 </div>
               )}
 

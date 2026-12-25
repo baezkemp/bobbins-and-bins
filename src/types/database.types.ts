@@ -169,6 +169,8 @@ export type Database = {
           weight_size: string | null
           weight_unit: string | null
           yarn_weight: string | null
+          recommended_hook_size: string | null
+          recommended_needle_size: string | null
         }
         ComputedFields: never
         Insert: {
@@ -183,6 +185,8 @@ export type Database = {
           weight_size?: string | null
           weight_unit?: string | null
           yarn_weight?: string | null
+          recommended_hook_size?: string | null
+          recommended_needle_size?: string | null
         }
         Update: {
           brand?: string | null
@@ -196,6 +200,8 @@ export type Database = {
           weight_size?: string | null
           weight_unit?: string | null
           yarn_weight?: string | null
+          recommended_hook_size?: string | null
+          recommended_needle_size?: string | null
         }
         Relationships: []
       }
@@ -301,6 +307,8 @@ export type Database = {
           weight_size: string | null
           weight_unit: string | null
           yarn_weight: string | null
+          recommended_hook_size: string | null
+          recommended_needle_size: string | null
         }
         ComputedFields: never
         Insert: {
@@ -327,6 +335,8 @@ export type Database = {
           weight_size?: string | null
           weight_unit?: string | null
           yarn_weight?: string | null
+          recommended_hook_size?: string | null
+          recommended_needle_size?: string | null
         }
         Update: {
           barcode?: string | null
@@ -352,6 +362,8 @@ export type Database = {
           weight_size?: string | null
           weight_unit?: string | null
           yarn_weight?: string | null
+          recommended_hook_size?: string | null
+          recommended_needle_size?: string | null
         }
         Relationships: [
           {

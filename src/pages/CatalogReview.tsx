@@ -19,6 +19,8 @@ type SubmissionData = {
   weight_size?: string | null
   weight_unit?: string | null
   yarn_weight?: string | null
+  recommended_needle_size?: string | null
+  recommended_hook_size?: string | null
   length_value?: number | string | null
   length_unit?: string | null
   fibers?: Fiber[]
@@ -224,6 +226,8 @@ function CatalogReview({ onBack, onSettings }: CatalogReviewProps) {
           ? (yarnWeightLabels[data.yarn_weight] ?? data.yarn_weight)
           : '—',
       ],
+      ['Recommended hook size', data.recommended_hook_size || '—'],
+      ['Recommended needle size', data.recommended_needle_size || '—'],
       [
         'Length',
         data.length_value

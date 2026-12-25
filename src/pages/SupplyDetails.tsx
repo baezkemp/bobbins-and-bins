@@ -18,6 +18,8 @@ type SupplyEntry = {
   weight_size: string | null
   weight_unit: string | null
   yarn_weight: string | null
+  recommended_needle_size: string | null
+  recommended_hook_size: string | null
   length_value: number | null
   length_unit: string | null
   dye_lot: string | null
@@ -287,6 +289,11 @@ function SupplyDetails({
                   ? (yarnWeightLabels[entry.yarn_weight] ?? entry.yarn_weight)
                   : null,
               )}
+            {(entry.category === 'yarn' ||
+              entry.category === 'crochet_thread') &&
+              detail('Recommended Hook Size', entry.recommended_hook_size)}
+            {entry.category === 'yarn' &&
+              detail('Recommended Needle Size', entry.recommended_needle_size)}
             {detail(
               'Length',
               entry.length_value !== null
@@ -300,6 +307,8 @@ function SupplyDetails({
           </div>
           {entry.weight_size === null &&
             entry.yarn_weight === null &&
+            entry.recommended_needle_size === null &&
+            entry.recommended_hook_size === null &&
             entry.length_value === null &&
             fiberDescription.length === 0 && (
               <p className="supply-details-empty">
