@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
+import { Link } from 'react-router-dom'
 import Header from '../components/layout/Header'
 import type { StashView } from './MyStash'
 import '../styles/Settings.css'
@@ -446,6 +447,11 @@ export default function Settings({
               <p className="settings-description">
                 A cozy home for keeping track of every skein, spool, and stitch.
               </p>
+              <div className="settings-about-links">
+                <Link to="/about">About Bobbins &amp; Bins</Link>
+                <Link to="/privacy">Privacy Policy</Link>
+                <Link to="/terms">Terms of Service</Link>
+              </div>
               <p className="settings-footnote">
                 For every skein, spool &amp; stitch.
               </p>

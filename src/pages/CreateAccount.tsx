@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import '../styles/CreateAccount.css'
 
 interface CreateAccountProps {
@@ -126,9 +127,7 @@ function CreateAccount({
               <div className="password-input-wrap">
                 <input
                   autoComplete="new-password"
-                  onChange={(event) =>
-                    onConfirmationChange(event.target.value)
-                  }
+                  onChange={(event) => onConfirmationChange(event.target.value)}
                   placeholder="Enter your password again"
                   required
                   type={showConfirmationPassword ? 'text' : 'password'}
@@ -192,6 +191,11 @@ function CreateAccount({
             >
               Sign in
             </button>
+          </p>
+          <p className="auth-legal-links">
+            <Link to="/privacy">Privacy Policy</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/terms">Terms of Service</Link>
           </p>
         </section>
       </div>

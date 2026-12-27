@@ -140,3 +140,22 @@
     flex-direction: column-reverse;
   }
 }
+
+.settings-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 18px 0;
+}
+
+.settings-about-links a {
+  color: var(--terracotta);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settings-about-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

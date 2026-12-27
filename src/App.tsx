@@ -7,8 +7,8 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-
 import { supabase } from './services/supabase'
+import { AboutPage, PrivacyPolicyPage, TermsPage } from './pages/LegalPages'
 import Welcome from './pages/Welcome'
 import SignIn from './pages/SignIn'
 import CreateAccount from './pages/CreateAccount'
@@ -52,7 +52,9 @@ const hasExpiredRecoveryLink = (() => {
 function AppRoutes() {
   const navigate = useNavigate()
   const location = useLocation()
-
+  const isPublicInfoPage = ['/about', '/privacy', '/terms'].includes(
+    location.pathname,
+  )
   const authRedirectUrl = new URL(
     import.meta.env.BASE_URL,
     window.location.origin,
@@ -514,11 +516,11 @@ function AppRoutes() {
     }
   }
 
-  if (!authReady) {
+  if (!authReady && !isPublicInfoPage) {
     return <p>Loading Bobbins &amp; Bins...</p>
   }
 
-  if (recoveryMode) {
+  if (recoveryMode && !isPublicInfoPage) {
     return (
       <ResetPassword
         recoveryError={recoveryError}
@@ -534,11 +536,11 @@ function AppRoutes() {
     )
   }
 
-  if (session && categorySetupStatus === 'checking') {
+  if (session && categorySetupStatus === 'checking' && !isPublicInfoPage) {
     return <p>Loading your preferences...</p>
   }
 
-  if (session && categorySetupStatus === 'error') {
+  if (session && categorySetupStatus === 'error' && !isPublicInfoPage) {
     return (
       <main className="category-setup-page">
         <section className="category-setup-card">
@@ -555,7 +557,7 @@ function AppRoutes() {
     )
   }
 
-  if (session && categorySetupStatus === 'needed') {
+  if (session && categorySetupStatus === 'needed' && !isPublicInfoPage) {
     return (
       <CategorySetup
         onSave={saveCategorySetup}
@@ -597,6 +599,10 @@ function AppRoutes() {
           )
         }
       />
+
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/privacy" element={<PrivacyPolicyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
 
       <Route
         path="/sign-in"

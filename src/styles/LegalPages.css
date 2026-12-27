@@ -1,0 +1,278 @@
+/* Legal pages — reuse the main site's page layout. */
+
+.legal-page {
+  min-height: 100vh;
+  padding: 28px 24px 48px;
+  background: var(--cream);
+  color: var(--charcoal);
+}
+
+.legal-shell {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+/* Public-page navigation in the shared header. */
+
+.legal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.legal-nav a {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.legal-nav a:hover,
+.legal-nav a.active {
+  color: var(--terracotta);
+}
+
+/* Legal document card */
+
+.legal-content {
+  width: min(100%, 850px);
+  margin: 0 auto 48px;
+  padding: 40px 48px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 4px 18px rgb(81 72 63 / 6%);
+}
+
+/* Document typography */
+
+.legal-document {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.legal-document h1 {
+  margin: 0 0 12px;
+  color: var(--charcoal);
+  font-family: var(--heading-font);
+  font-size: clamp(28px, 5vw, 36px);
+  line-height: 1.2;
+}
+
+.legal-document h2 {
+  margin: 36px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--charcoal);
+  font-family: var(--heading-font);
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.legal-document h3 {
+  margin: 26px 0 10px;
+  color: var(--charcoal);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.legal-document p {
+  margin: 0 0 16px;
+}
+
+/* Draft notice in the Markdown document, immediately after its title. */
+
+.legal-document h1 + p {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--honey);
+  border-radius: 8px;
+  background: #fbf5e8;
+  color: var(--charcoal);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-align: center;
+}
+
+.legal-document ul,
+.legal-document ol {
+  margin: 0 0 20px;
+  padding-left: 26px;
+}
+
+.legal-document li {
+  margin-bottom: 7px;
+  padding-left: 4px;
+}
+
+.legal-document a {
+  color: var(--terracotta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-document hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Footer */
+
+.legal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legal-footer a {
+  color: var(--terracotta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+  .legal-page {
+    padding: 28px 15px 24px;
+  }
+
+  .legal-content {
+    margin-bottom: 32px;
+    padding: 24px 20px;
+  }
+
+  .legal-document {
+    font-size: 14px;
+  }
+
+  .legal-document h1 {
+    font-size: 28px;
+  }
+
+  .legal-document h2 {
+    margin-top: 30px;
+    font-size: 20px;
+  }
+
+  .legal-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+}
+
+/* Tablet and smaller: move the brand onto its own row. */
+@media (max-width: 900px) {
+  .legal-page .app-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 18px;
+    min-height: auto;
+    margin-bottom: 28px;
+  }
+
+  .legal-page .app-header-brand {
+    position: static;
+    transform: none;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .legal-page .app-header-back {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .legal-page .legal-nav {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-end;
+  }
+}
+
+/* Phones: give each header element its own row. */
+@media (max-width: 600px) {
+  .legal-page {
+    padding: 28px 15px 24px;
+  }
+
+  .legal-page .app-header {
+    grid-template-columns: 36px 1fr 36px;
+    column-gap: 0;
+    row-gap: 10px;
+    min-height: auto;
+    margin-bottom: 8px;
+  }
+
+  .legal-page .app-header-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .legal-page .app-header-back {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    justify-content: center;
+    min-width: 32px;
+    font-size: 0;
+  }
+
+  .legal-page .app-header-back span {
+    font-size: 1.5rem;
+  }
+
+  .legal-page .legal-nav {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .legal-nav a {
+    font-size: 0.82rem;
+  }
+
+  .legal-content {
+    margin-bottom: 32px;
+    padding: 24px 20px;
+  }
+
+  .legal-document {
+    font-size: 14px;
+  }
+
+  .legal-document h1 {
+    font-size: 28px;
+  }
+
+  .legal-document h2 {
+    margin-top: 30px;
+    font-size: 20px;
+  }
+
+  .legal-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+}

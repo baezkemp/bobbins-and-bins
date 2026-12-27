@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import '../styles/SignIn.css'
 
 interface SignInProps {
@@ -144,6 +145,11 @@ function SignIn({
             >
               Create an account
             </button>
+          </p>
+          <p className="auth-legal-links">
+            <Link to="/privacy">Privacy Policy</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/terms">Terms of Service</Link>
           </p>
         </section>
       </div>

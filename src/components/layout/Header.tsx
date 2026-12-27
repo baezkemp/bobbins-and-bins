@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import './Header.css'
 
@@ -7,6 +8,8 @@ interface HeaderProps {
   backLabel?: string
   backDisabled?: boolean
   showSettings?: boolean
+  brandTo?: string
+  rightContent?: ReactNode
 }
 
 function Header({
@@ -15,6 +18,8 @@ function Header({
   backLabel = 'Back',
   backDisabled = false,
   showSettings = true,
+  brandTo = '/app',
+  rightContent,
 }: HeaderProps) {
   return (
     <header className="app-header">
@@ -33,7 +38,7 @@ function Header({
 
       <Link
         className="app-header-brand"
-        to="/app"
+        to={brandTo}
         aria-label="Bobbins & Bins home"
       >
         <div className="brand-mark" aria-hidden="true">
@@ -48,16 +53,17 @@ function Header({
         </div>
       </Link>
 
-      {showSettings && onSettings && (
-        <button
-          className="settings-button"
-          type="button"
-          aria-label="Settings"
-          onClick={onSettings}
-        >
-          ⚙
-        </button>
-      )}
+      {rightContent ??
+        (showSettings && onSettings && (
+          <button
+            className="settings-button"
+            type="button"
+            aria-label="Settings"
+            onClick={onSettings}
+          >
+            ⚙
+          </button>
+        ))}
     </header>
   )
 }
