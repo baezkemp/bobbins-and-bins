@@ -191,7 +191,9 @@ function AddSupply({
   const [isLoadingEntry, setIsLoadingEntry] = useState(Boolean(entryId))
   const [hasEntryLoadError, setHasEntryLoadError] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
-
+  const [enabledCategories, setEnabledCategories] = useState<string[]>([])
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true)
+  const [categoryLoadError, setCategoryLoadError] = useState('')
   const [duplicateMatches, setDuplicateMatches] = useState<UserProduct[]>([])
   const [showDuplicatePrompt, setShowDuplicatePrompt] = useState(false)
   const [pendingEntryValues, setPendingEntryValues] = useState<{
@@ -318,6 +320,53 @@ function AddSupply({
       active = false
     }
   }, [entryId, loadAttempt])
+
+  useEffect(() => {
+    let active = true
+
+    async function loadEnabledCategories() {
+      setIsLoadingCategories(true)
+      setCategoryLoadError('')
+
+      try {
+        const { data: userData, error: userError } =
+          await supabase.auth.getUser()
+
+        if (userError) throw userError
+
+        if (!userData.user) {
+          throw new Error('Please sign in to manage your supplies.')
+        }
+
+        const { data, error } = await supabase
+          .from('user_stash_categories')
+          .select('category')
+          .eq('user_id', userData.user.id)
+
+        if (error) throw error
+
+        if (active) {
+          setEnabledCategories((data ?? []).map((item) => item.category))
+        }
+      } catch (error) {
+        console.error('Could not load enabled categories:', error)
+
+        if (active) {
+          setCategoryLoadError(
+            'We could not load your category preferences. Please try again.',
+          )
+        }
+      } finally {
+        if (active) setIsLoadingCategories(false)
+      }
+    }
+
+    void loadEnabledCategories()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function clearError(field: string) {
     setErrors((current) => {
@@ -576,6 +625,26 @@ function AddSupply({
     return (value ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
   }
 
+  async function verifyCategoryEnabled(
+    userId: string,
+    selectedCategory: string,
+  ) {
+    const { data, error } = await supabase
+      .from('user_stash_categories')
+      .select('category')
+      .eq('user_id', userId)
+      .eq('category', selectedCategory)
+      .maybeSingle()
+
+    if (error) throw error
+
+    if (!data) {
+      throw new Error(
+        'This category is currently hidden. Please enable it in Settings before adding a new supply.',
+      )
+    }
+  }
+
   async function handleDuplicateChoice(choice: 'add' | 'separate') {
     if (!pendingEntryValues || !selectedProductGroupId) {
       setErrorMessage('Choose the matching product before continuing.')
@@ -592,6 +661,8 @@ function AddSupply({
       if (!userData.user) {
         throw new Error('Your session has expired. Please sign in again.')
       }
+
+      await verifyCategoryEnabled(userData.user.id, pendingEntryValues.category)
 
       if (choice === 'separate') {
         // Create a new product group so this entry is independent
@@ -709,6 +780,10 @@ function AddSupply({
         throw new Error(
           'Your session has expired. Please sign in again before saving.',
         )
+      }
+
+      if (!entryId) {
+        await verifyCategoryEnabled(userData.user.id, category)
       }
 
       const entryValues = {
@@ -911,10 +986,21 @@ function AddSupply({
           </div>
         )}
 
-        {isLoadingEntry ? (
+        {isLoadingEntry || isLoadingCategories ? (
           <p className="add-supply-notice" role="status">
             Loading your supply details...
           </p>
+        ) : categoryLoadError ? (
+          <div className="add-supply-save-error" role="alert">
+            <p>{categoryLoadError}</p>
+            <button
+              className="add-supply-save"
+              type="button"
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          </div>
         ) : entryId && hasEntryLoadError ? (
           <div className="add-supply-save-error" role="alert">
             <p>{errorMessage}</p>
@@ -951,11 +1037,27 @@ function AddSupply({
                   }
                 >
                   <option value="">Choose a category</option>
-                  {categories.map((item) => (
-                    <option value={item.value} key={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
+                  {categories
+                    .filter(
+                      (item) =>
+                        enabledCategories.includes(item.value) ||
+                        (isEditing && item.value === category) ||
+                        (!isEditing && item.value === category),
+                    )
+                    .map((item) => {
+                      const isHidden = !enabledCategories.includes(item.value)
+
+                      return (
+                        <option
+                          value={item.value}
+                          key={item.value}
+                          disabled={isHidden}
+                        >
+                          {item.label}
+                          {isHidden ? ' (Hidden in Settings)' : ''}
+                        </option>
+                      )
+                    })}
                 </select>
                 {errors.category && (
                   <p
