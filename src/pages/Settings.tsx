@@ -448,9 +448,15 @@ export default function Settings({
                 A cozy home for keeping track of every skein, spool, and stitch.
               </p>
               <div className="settings-about-links">
-                <Link to="/about">About Bobbins &amp; Bins</Link>
-                <Link to="/privacy">Privacy Policy</Link>
-                <Link to="/terms">Terms of Service</Link>
+                <Link to="/about" state={{ returnTo: '/settings' }}>
+                  About Bobbins &amp; Bins
+                </Link>
+                <Link to="/privacy" state={{ returnTo: '/settings' }}>
+                  Privacy Policy
+                </Link>
+                <Link to="/terms" state={{ returnTo: '/settings' }}>
+                  Terms of Service
+                </Link>
               </div>
               <p className="settings-footnote">
                 For every skein, spool &amp; stitch.

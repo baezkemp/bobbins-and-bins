@@ -193,9 +193,13 @@ function CreateAccount({
             </button>
           </p>
           <p className="auth-legal-links">
-            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/privacy" state={{ returnTo: '/create-account' }}>
+              Privacy Policy
+            </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/terms">Terms of Service</Link>
+            <Link to="/terms" state={{ returnTo: '/create-account' }}>
+              Terms of Service
+            </Link>
           </p>
         </section>
       </div>

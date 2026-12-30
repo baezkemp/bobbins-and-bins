@@ -52,6 +52,11 @@ const hasExpiredRecoveryLink = (() => {
 function AppRoutes() {
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname, location.search])
+
   const isPublicInfoPage = ['/about', '/privacy', '/terms'].includes(
     location.pathname,
   )

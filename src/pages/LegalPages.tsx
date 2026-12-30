@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 
 import aboutMarkdown from '../../docs/policies/about.md?raw'
@@ -12,21 +12,45 @@ type LegalPageProps = {
   content: string
 }
 
+const returnLabels: Record<string, string> = {
+  '/settings': 'Back to Settings',
+  '/sign-in': 'Back to Sign In',
+  '/create-account': 'Back to Create Account',
+}
+
 function LegalPage({ content }: LegalPageProps) {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const state = location.state as { returnTo?: string } | null
+  const requestedReturnTo = state?.returnTo
+
+  const returnTo =
+    requestedReturnTo && Object.hasOwn(returnLabels, requestedReturnTo)
+      ? requestedReturnTo
+      : '/'
+
+  const backLabel = returnLabels[returnTo] ?? 'Back to welcome'
+
   return (
     <main className="legal-page">
       <div className="legal-shell">
         <Header
-          onBack={() => navigate('/')}
-          backLabel="Back to welcome"
+          onBack={() => navigate(returnTo)}
+          backLabel={backLabel}
           brandTo="/"
           showSettings={false}
           rightContent={
             <nav className="legal-nav" aria-label="Information pages">
-              <NavLink to="/about">About</NavLink>
-              <NavLink to="/privacy">Privacy</NavLink>
-              <NavLink to="/terms">Terms</NavLink>
+              <NavLink to="/about" state={{ returnTo }}>
+                About
+              </NavLink>
+              <NavLink to="/privacy" state={{ returnTo }}>
+                Privacy
+              </NavLink>
+              <NavLink to="/terms" state={{ returnTo }}>
+                Terms
+              </NavLink>
             </nav>
           }
         />
