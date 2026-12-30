@@ -440,24 +440,40 @@ export default function Settings({
             <section className="settings-panel">
               <div className="settings-section-heading">
                 <div>
-                  <p className="settings-eyebrow">A little about the app</p>
-                  <h2>About Bobbins &amp; Bins</h2>
+                  <p className="settings-eyebrow">Bobbins &amp; Bins</p>
+                  <h2>About &amp; Legal</h2>
                 </div>
               </div>
+
               <p className="settings-description">
-                A cozy home for keeping track of every skein, spool, and stitch.
+                Learn more about Bobbins &amp; Bins and how your information is
+                handled.
               </p>
-              <div className="settings-about-links">
+
+              <nav
+                className="settings-about-links"
+                aria-label="About and legal"
+              >
                 <Link to="/about" state={{ returnTo: '/settings' }}>
-                  About Bobbins &amp; Bins
+                  <span>About Bobbins &amp; Bins</span>
+                  <span className="settings-about-arrow" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
                 <Link to="/privacy" state={{ returnTo: '/settings' }}>
-                  Privacy Policy
+                  <span>Privacy Policy</span>
+                  <span className="settings-about-arrow" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
                 <Link to="/terms" state={{ returnTo: '/settings' }}>
-                  Terms of Service
+                  <span>Terms of Service</span>
+                  <span className="settings-about-arrow" aria-hidden="true">
+                    ›
+                  </span>
                 </Link>
-              </div>
+              </nav>
+
               <p className="settings-footnote">
                 For every skein, spool &amp; stitch.
               </p>

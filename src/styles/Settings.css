@@ -143,19 +143,37 @@
 
 .settings-about-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
+  flex-direction: column;
   margin: 18px 0;
+  border-top: 1px solid var(--border);
 }
 
 .settings-about-links a {
-  color: var(--terracotta);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--charcoal);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .settings-about-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--terracotta);
+}
+
+.settings-about-links a:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.settings-about-arrow {
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
 }
