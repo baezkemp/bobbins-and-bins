@@ -7,14 +7,17 @@
   justify-content: center;
   padding: 48px 24px;
   background:
-    radial-gradient(circle at 12% 15%, rgba(217, 185, 120, 0.16), transparent 28%),
-    radial-gradient(circle at 88% 82%, rgba(168, 180, 154, 0.2), transparent 30%),
+    radial-gradient(
+      circle at 12% 15%,
+      rgba(217, 185, 120, 0.16),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 88% 82%,
+      rgba(168, 180, 154, 0.2),
+      transparent 30%
+    ),
     #f5f0e6;
-}
-
-.welcome-shell {
-  width: 100%;
-  max-width: 560px;
 }
 
 .welcome-card {

@@ -562,7 +562,12 @@ function AppRoutes() {
     )
   }
 
-  if (session && categorySetupStatus === 'needed' && !isPublicInfoPage) {
+  if (
+    session &&
+    categorySetupStatus === 'needed' &&
+    !isPublicInfoPage &&
+    location.pathname !== '/category-setup-test'
+  ) {
     return (
       <CategorySetup
         onSave={saveCategorySetup}
@@ -654,6 +659,23 @@ function AppRoutes() {
               onBack={() => openAuth('/')}
               onSignIn={() => openAuth('/sign-in')}
             />
+          )
+        }
+      />
+
+      {/* TEMPORARY: Remove after Category Setup layout testing. */}
+      <Route
+        path="/category-setup-test"
+        element={
+          session ? (
+            <CategorySetup
+              onSave={saveCategorySetup}
+              onSkip={skipCategorySetup}
+              isSaving={isSavingCategories}
+              errorMessage={categorySetupError}
+            />
+          ) : (
+            <Navigate to="/" replace />
           )
         }
       />

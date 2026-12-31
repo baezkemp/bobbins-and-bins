@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
 import { Link } from 'react-router-dom'
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import type { StashView } from './MyStash'
 import '../styles/Settings.css'
@@ -231,256 +232,251 @@ export default function Settings({
   }
 
   return (
-    <main className="settings-page">
-      <div className="settings-shell">
-        <Header onBack={onBack} showSettings={false} />
+    <PageLayout className="settings-page" width="wide">
+      <Header onBack={onBack} showSettings={false} />
 
-        <section className="settings-heading">
-          <p className="settings-eyebrow">Make it yours</p>
-          <h1>Settings</h1>
-          <p>Manage your stash preferences and account details.</p>
-        </section>
+      <section className="settings-heading">
+        <p className="settings-eyebrow">Make it yours</p>
+        <h1>Settings</h1>
+        <p>Manage your stash preferences and account details.</p>
+      </section>
 
-        {errorMessage && (
-          <p className="settings-message settings-error" role="alert">
-            {errorMessage}
-          </p>
-        )}
+      {errorMessage && (
+        <p className="settings-message settings-error" role="alert">
+          {errorMessage}
+        </p>
+      )}
 
-        {successMessage && (
-          <p className="settings-message settings-success" role="status">
-            {successMessage}
-          </p>
-        )}
+      {successMessage && (
+        <p className="settings-message settings-success" role="status">
+          {successMessage}
+        </p>
+      )}
 
-        {isLoading ? (
-          <div className="settings-panel">
-            <p>Loading your settings...</p>
-          </div>
-        ) : (
-          <>
+      {isLoading ? (
+        <div className="settings-panel">
+          <p>Loading your settings...</p>
+        </div>
+      ) : (
+        <>
+          <section className="settings-panel">
+            <div className="settings-section-heading">
+              <div>
+                <p className="settings-eyebrow">Your collection</p>
+                <h2>My Supply Categories</h2>
+              </div>
+            </div>
+
+            <p className="settings-description">
+              Choose which kinds of supplies appear in My Stash. Hiding a
+              category never deletes its saved supplies.
+            </p>
+
+            <div className="settings-category-list">
+              {categories.map((category) => {
+                const isEnabled = enabledCategories.includes(category.value)
+
+                return (
+                  <label
+                    className="settings-category-option"
+                    key={category.value}
+                  >
+                    <span>
+                      <strong>{category.label}</strong>
+                      <small>
+                        {isEnabled
+                          ? 'Visible in My Stash'
+                          : 'Hidden from My Stash'}
+                      </small>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={isEnabled}
+                      disabled={enabledCategories.length === 1 && isEnabled}
+                      onChange={(event) => {
+                        if (event.target.checked) {
+                          void enableCategory(category.value)
+                        } else {
+                          void beginDisableCategory(category.value)
+                        }
+                      }}
+                    />
+                  </label>
+                )
+              })}
+            </div>
+
+            <p className="settings-footnote">
+              At least one category must remain enabled. Hidden categories are
+              still available in Find in My Stash.
+            </p>
+          </section>
+
+          <section className="settings-panel">
+            <div className="settings-section-heading">
+              <div>
+                <p className="settings-eyebrow">Your preferred layout</p>
+                <h2>Inventory Display</h2>
+              </div>
+            </div>
+
+            <p className="settings-description">
+              Choose how your stash is displayed whenever you open My Stash.
+            </p>
+
+            <div className="settings-field">
+              <label htmlFor="settings-default-view">Default View</label>
+              <select
+                id="settings-default-view"
+                value={defaultView}
+                onChange={(event) =>
+                  setDefaultView(event.target.value as StashView)
+                }
+              >
+                {viewOptions.map((option) => (
+                  <option value={option.value} key={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="settings-field">
+              <label htmlFor="settings-default-sort">Default Sort</label>
+              <select
+                id="settings-default-sort"
+                value={defaultSort}
+                onChange={(event) =>
+                  setDefaultSort(event.target.value as SortOption)
+                }
+              >
+                {sortOptions.map((option) => (
+                  <option value={option.value} key={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={() => void saveDisplayPreferences()}
+              disabled={isSaving}
+            >
+              {isSaving ? 'Saving...' : 'Save Display Preferences'}
+            </button>
+          </section>
+
+          <section className="settings-panel">
+            <div className="settings-section-heading">
+              <div>
+                <p className="settings-eyebrow">Your profile</p>
+                <h2>Account</h2>
+              </div>
+            </div>
+
+            <div className="settings-account-detail">
+              <span>Email address: </span>
+              <strong>{email || 'Not available'}</strong>
+            </div>
+            <p className="settings-footnote">
+              Profile editing and profile photos will be added in a later
+              update.
+            </p>
+          </section>
+
+          {isAdmin && (
             <section className="settings-panel">
               <div className="settings-section-heading">
                 <div>
-                  <p className="settings-eyebrow">Your collection</p>
-                  <h2>My Supply Categories</h2>
+                  <p className="settings-eyebrow">Administration</p>
+                  <h2>Admin Tools</h2>
                 </div>
               </div>
 
               <p className="settings-description">
-                Choose which kinds of supplies appear in My Stash. Hiding a
-                category never deletes its saved supplies.
+                Manage submissions to the Bobbins &amp; Bins Shared Catalog.
               </p>
-
-              <div className="settings-category-list">
-                {categories.map((category) => {
-                  const isEnabled = enabledCategories.includes(category.value)
-
-                  return (
-                    <label
-                      className="settings-category-option"
-                      key={category.value}
-                    >
-                      <span>
-                        <strong>{category.label}</strong>
-                        <small>
-                          {isEnabled
-                            ? 'Visible in My Stash'
-                            : 'Hidden from My Stash'}
-                        </small>
-                      </span>
-                      <input
-                        type="checkbox"
-                        checked={isEnabled}
-                        disabled={enabledCategories.length === 1 && isEnabled}
-                        onChange={(event) => {
-                          if (event.target.checked) {
-                            void enableCategory(category.value)
-                          } else {
-                            void beginDisableCategory(category.value)
-                          }
-                        }}
-                      />
-                    </label>
-                  )
-                })}
-              </div>
-
-              <p className="settings-footnote">
-                At least one category must remain enabled. Hidden categories are
-                still available in Find in My Stash.
-              </p>
-            </section>
-
-            <section className="settings-panel">
-              <div className="settings-section-heading">
-                <div>
-                  <p className="settings-eyebrow">Your preferred layout</p>
-                  <h2>Inventory Display</h2>
-                </div>
-              </div>
-
-              <p className="settings-description">
-                Choose how your stash is displayed whenever you open My Stash.
-              </p>
-
-              <div className="settings-field">
-                <label htmlFor="settings-default-view">Default View</label>
-                <select
-                  id="settings-default-view"
-                  value={defaultView}
-                  onChange={(event) =>
-                    setDefaultView(event.target.value as StashView)
-                  }
-                >
-                  {viewOptions.map((option) => (
-                    <option value={option.value} key={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="settings-field">
-                <label htmlFor="settings-default-sort">Default Sort</label>
-                <select
-                  id="settings-default-sort"
-                  value={defaultSort}
-                  onChange={(event) =>
-                    setDefaultSort(event.target.value as SortOption)
-                  }
-                >
-                  {sortOptions.map((option) => (
-                    <option value={option.value} key={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
 
               <button
                 className="button button-primary"
                 type="button"
-                onClick={() => void saveDisplayPreferences()}
-                disabled={isSaving}
+                onClick={onCatalogReview}
               >
-                {isSaving ? 'Saving...' : 'Save Display Preferences'}
+                Catalog Review
               </button>
             </section>
+          )}
 
-            <section className="settings-panel">
-              <div className="settings-section-heading">
-                <div>
-                  <p className="settings-eyebrow">Your profile</p>
-                  <h2>Account</h2>
-                </div>
+          <section className="settings-panel settings-placeholder">
+            <div className="settings-section-heading">
+              <div>
+                <p className="settings-eyebrow">Stay in the loop</p>
+                <h2>Notifications</h2>
               </div>
+              <span className="settings-coming-soon">Coming later</span>
+            </div>
+            <p className="settings-description">
+              Notification preferences will be available when app notifications
+              are introduced.
+            </p>
+          </section>
 
-              <div className="settings-account-detail">
-                <span>Email address: </span>
-                <strong>{email || 'Not available'}</strong>
+          <section className="settings-panel settings-placeholder">
+            <div className="settings-section-heading">
+              <div>
+                <p className="settings-eyebrow">Your account, your choice</p>
+                <h2>Privacy &amp; Security</h2>
               </div>
-              <p className="settings-footnote">
-                Profile editing and profile photos will be added in a later
-                update.
-              </p>
-            </section>
+              <span className="settings-coming-soon">Coming later</span>
+            </div>
+            <p className="settings-description">
+              Account security controls, data export, and account deletion
+              options are planned for a future update.
+            </p>
+          </section>
 
-            {isAdmin && (
-              <section className="settings-panel">
-                <div className="settings-section-heading">
-                  <div>
-                    <p className="settings-eyebrow">Administration</p>
-                    <h2>Admin Tools</h2>
-                  </div>
-                </div>
-
-                <p className="settings-description">
-                  Manage submissions to the Bobbins &amp; Bins Shared Catalog.
-                </p>
-
-                <button
-                  className="button button-primary"
-                  type="button"
-                  onClick={onCatalogReview}
-                >
-                  Catalog Review
-                </button>
-              </section>
-            )}
-
-            <section className="settings-panel settings-placeholder">
-              <div className="settings-section-heading">
-                <div>
-                  <p className="settings-eyebrow">Stay in the loop</p>
-                  <h2>Notifications</h2>
-                </div>
-                <span className="settings-coming-soon">Coming later</span>
+          <section className="settings-panel">
+            <div className="settings-section-heading">
+              <div>
+                <p className="settings-eyebrow">Bobbins &amp; Bins</p>
+                <h2>About &amp; Legal</h2>
               </div>
-              <p className="settings-description">
-                Notification preferences will be available when app
-                notifications are introduced.
-              </p>
-            </section>
+            </div>
 
-            <section className="settings-panel settings-placeholder">
-              <div className="settings-section-heading">
-                <div>
-                  <p className="settings-eyebrow">Your account, your choice</p>
-                  <h2>Privacy &amp; Security</h2>
-                </div>
-                <span className="settings-coming-soon">Coming later</span>
-              </div>
-              <p className="settings-description">
-                Account security controls, data export, and account deletion
-                options are planned for a future update.
-              </p>
-            </section>
+            <p className="settings-description">
+              Learn more about Bobbins &amp; Bins and how your information is
+              handled.
+            </p>
 
-            <section className="settings-panel">
-              <div className="settings-section-heading">
-                <div>
-                  <p className="settings-eyebrow">Bobbins &amp; Bins</p>
-                  <h2>About &amp; Legal</h2>
-                </div>
-              </div>
+            <nav className="settings-about-links" aria-label="About and legal">
+              <Link to="/about" state={{ returnTo: '/settings' }}>
+                <span>About Bobbins &amp; Bins</span>
+                <span className="settings-about-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link to="/privacy" state={{ returnTo: '/settings' }}>
+                <span>Privacy Policy</span>
+                <span className="settings-about-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link to="/terms" state={{ returnTo: '/settings' }}>
+                <span>Terms of Service</span>
+                <span className="settings-about-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+            </nav>
 
-              <p className="settings-description">
-                Learn more about Bobbins &amp; Bins and how your information is
-                handled.
-              </p>
-
-              <nav
-                className="settings-about-links"
-                aria-label="About and legal"
-              >
-                <Link to="/about" state={{ returnTo: '/settings' }}>
-                  <span>About Bobbins &amp; Bins</span>
-                  <span className="settings-about-arrow" aria-hidden="true">
-                    ›
-                  </span>
-                </Link>
-                <Link to="/privacy" state={{ returnTo: '/settings' }}>
-                  <span>Privacy Policy</span>
-                  <span className="settings-about-arrow" aria-hidden="true">
-                    ›
-                  </span>
-                </Link>
-                <Link to="/terms" state={{ returnTo: '/settings' }}>
-                  <span>Terms of Service</span>
-                  <span className="settings-about-arrow" aria-hidden="true">
-                    ›
-                  </span>
-                </Link>
-              </nav>
-
-              <p className="settings-footnote">
-                For every skein, spool &amp; stitch.
-              </p>
-            </section>
-          </>
-        )}
-      </div>
+            <p className="settings-footnote">
+              For every skein, spool &amp; stitch.
+            </p>
+          </section>
+        </>
+      )}
 
       {pendingCategory && (
         <div className="settings-dialog-backdrop">
@@ -521,6 +517,6 @@ export default function Settings({
           </section>
         </div>
       )}
-    </main>
+    </PageLayout>
   )
 }

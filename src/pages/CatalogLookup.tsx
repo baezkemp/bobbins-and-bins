@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import '../styles/CatalogLookup.css'
 
@@ -224,165 +225,161 @@ function CatalogLookup({
   }, [barcode])
 
   return (
-    <main className="catalog-lookup-page">
-      <div className="catalog-lookup-shell">
-        <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
+    <PageLayout className="catalog-lookup-page" width="wide">
+      <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
 
-        <section className="catalog-lookup-content">
-          <p className="catalog-lookup-eyebrow">Barcode lookup</p>
-          <h1>Looking up your product</h1>
-          <p className="catalog-lookup-barcode">
-            Barcode: <strong>{barcode || 'Not provided'}</strong>
-          </p>
+      <section className="catalog-lookup-content">
+        <p className="catalog-lookup-eyebrow">Barcode lookup</p>
+        <h1>Looking up your product</h1>
+        <p className="catalog-lookup-barcode">
+          Barcode: <strong>{barcode || 'Not provided'}</strong>
+        </p>
 
-          {status === 'loading' && (
-            <p role="status">Looking up your product...</p>
-          )}
+        {status === 'loading' && (
+          <p role="status">Looking up your product...</p>
+        )}
 
-          {status === 'error' && (
-            <div className="catalog-lookup-message" role="alert">
-              <p>We couldn't check the catalog right now. Please try again.</p>
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => window.location.reload()}
-              >
-                Try Again
-              </button>
-              <button
-                className="button button-secondary"
-                type="button"
-                onClick={onEnterManually}
-              >
-                Enter Product Manually
-              </button>
-            </div>
-          )}
+        {status === 'error' && (
+          <div className="catalog-lookup-message" role="alert">
+            <p>We couldn't check the catalog right now. Please try again.</p>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={onEnterManually}
+            >
+              Enter Product Manually
+            </button>
+          </div>
+        )}
 
-          {status === 'not-found' && (
-            <div className="catalog-lookup-message">
-              <h2>We couldn't identify this product</h2>
-              <p>
-                We couldn't find a match for this barcode. You can enter the
-                product details manually, and the barcode will be carried into
-                your new stash entry.
-              </p>
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={onEnterManually}
-              >
-                Enter Product Manually
-              </button>
-            </div>
-          )}
+        {status === 'not-found' && (
+          <div className="catalog-lookup-message">
+            <h2>We couldn't identify this product</h2>
+            <p>
+              We couldn't find a match for this barcode. You can enter the
+              product details manually, and the barcode will be carried into
+              your new stash entry.
+            </p>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={onEnterManually}
+            >
+              Enter Product Manually
+            </button>
+          </div>
+        )}
 
-          {status === 'found' && product && (
-            <div className="catalog-product-card">
-              <p className="catalog-product-match">
-                {product.source === 'external'
-                  ? 'Possible product match'
-                  : 'Product found!'}
-              </p>
-              {product.source === 'external' && (
-                <p className="catalog-lookup-help">
-                  Product information provided by an external database. Please
-                  review these details before continuing.
-                </p>
-              )}
-              <h2>{product.productName}</h2>
-              {product.brand && <p>{product.brand}</p>}
-
-              <dl>
-                <div>
-                  <dt>Category</dt>
-                  <dd>
-                    {categoryLabels[product.category] ?? product.category}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Color</dt>
-                  <dd>{product.color}</dd>
-                </div>
-
-                <div>
-                  <dt>Color family</dt>
-                  <dd>
-                    {colorFamilyLabels[product.colorFamily] ??
-                      'Other / Unclassified'}
-                  </dd>
-                </div>
-
-                {product.colorNumber && (
-                  <div>
-                    <dt>Color number</dt>
-                    <dd>{product.colorNumber}</dd>
-                  </div>
-                )}
-                {product.weightSize && (
-                  <div>
-                    <dt>Weight</dt>
-                    <dd>
-                      {product.weightSize} {product.weightUnit}
-                    </dd>
-                  </div>
-                )}
-                {product.category === 'yarn' && product.yarnWeight && (
-                  <div className="catalog-lookup-detail">
-                    <span>Yarn Weight</span>
-                    <strong>
-                      {yarnWeightOptions.find(
-                        (option) => option.value === product.yarnWeight,
-                      )?.label ?? product.yarnWeight}
-                    </strong>
-                  </div>
-                )}
-                {product.lengthValue && (
-                  <div>
-                    <dt>Length</dt>
-                    <dd>
-                      {product.lengthValue} {product.lengthUnit}
-                    </dd>
-                  </div>
-                )}
-                {product.fibers.length > 0 && (
-                  <div>
-                    <dt>Fiber content</dt>
-                    <dd>
-                      {product.fibers
-                        .map(
-                          (fiber) =>
-                            `${fiber.fiberName}${fiber.percentage ? ` ${fiber.percentage}%` : ''}`,
-                        )
-                        .join(', ')}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-
+        {status === 'found' && product && (
+          <div className="catalog-product-card">
+            <p className="catalog-product-match">
+              {product.source === 'external'
+                ? 'Possible product match'
+                : 'Product found!'}
+            </p>
+            {product.source === 'external' && (
               <p className="catalog-lookup-help">
-                Check these details, then continue to add your quantity, dye
-                lot, and storage information.
+                Product information provided by an external database. Please
+                review these details before continuing.
               </p>
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => onUseProduct(product)}
-              >
-                Use This Product
-              </button>
-              <button
-                className="button button-secondary"
-                type="button"
-                onClick={onEnterManually}
-              >
-                Enter Details Manually
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+            )}
+            <h2>{product.productName}</h2>
+            {product.brand && <p>{product.brand}</p>}
+
+            <dl>
+              <div>
+                <dt>Category</dt>
+                <dd>{categoryLabels[product.category] ?? product.category}</dd>
+              </div>
+              <div>
+                <dt>Color</dt>
+                <dd>{product.color}</dd>
+              </div>
+
+              <div>
+                <dt>Color family</dt>
+                <dd>
+                  {colorFamilyLabels[product.colorFamily] ??
+                    'Other / Unclassified'}
+                </dd>
+              </div>
+
+              {product.colorNumber && (
+                <div>
+                  <dt>Color number</dt>
+                  <dd>{product.colorNumber}</dd>
+                </div>
+              )}
+              {product.weightSize && (
+                <div>
+                  <dt>Weight</dt>
+                  <dd>
+                    {product.weightSize} {product.weightUnit}
+                  </dd>
+                </div>
+              )}
+              {product.category === 'yarn' && product.yarnWeight && (
+                <div className="catalog-lookup-detail">
+                  <span>Yarn Weight</span>
+                  <strong>
+                    {yarnWeightOptions.find(
+                      (option) => option.value === product.yarnWeight,
+                    )?.label ?? product.yarnWeight}
+                  </strong>
+                </div>
+              )}
+              {product.lengthValue && (
+                <div>
+                  <dt>Length</dt>
+                  <dd>
+                    {product.lengthValue} {product.lengthUnit}
+                  </dd>
+                </div>
+              )}
+              {product.fibers.length > 0 && (
+                <div>
+                  <dt>Fiber content</dt>
+                  <dd>
+                    {product.fibers
+                      .map(
+                        (fiber) =>
+                          `${fiber.fiberName}${fiber.percentage ? ` ${fiber.percentage}%` : ''}`,
+                      )
+                      .join(', ')}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <p className="catalog-lookup-help">
+              Check these details, then continue to add your quantity, dye lot,
+              and storage information.
+            </p>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={() => onUseProduct(product)}
+            >
+              Use This Product
+            </button>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={onEnterManually}
+            >
+              Enter Details Manually
+            </button>
+          </div>
+        )}
+      </section>
+    </PageLayout>
   )
 }
 

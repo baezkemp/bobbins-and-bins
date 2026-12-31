@@ -4,6 +4,7 @@ import {
   isPotentialProductMatch,
   type ProductIdentity,
 } from '../utils/productMatching'
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import type { CatalogProduct } from './CatalogLookup'
 import '../styles/AddSupply.css'
@@ -958,777 +959,765 @@ function AddSupply({
   }
 
   return (
-    <main className="add-supply-page">
-      <div className="add-supply-shell">
-        <Header
-          onBack={onBack}
-          backLabel="Back"
-          backDisabled={isSaving}
-          onSettings={onSettings}
-        />
+    <PageLayout className="add-supply-page" width="wide">
+      <Header
+        onBack={onBack}
+        backLabel="Back"
+        backDisabled={isSaving}
+        onSettings={onSettings}
+      />
 
-        <section className="add-supply-heading">
-          <p className="add-supply-eyebrow">
-            {isEditing
-              ? 'Keep your stash up to date'
-              : 'Make room for something new'}
-          </p>
-          <h1>{isEditing ? 'Edit Supply' : 'Add Supplies'}</h1>
-          <p>
-            Add the details you know. You can leave optional information blank
-            and update it later.
-          </p>
-        </section>
+      <section className="add-supply-heading">
+        <p className="add-supply-eyebrow">
+          {isEditing
+            ? 'Keep your stash up to date'
+            : 'Make room for something new'}
+        </p>
+        <h1>{isEditing ? 'Edit Supply' : 'Add Supplies'}</h1>
+        <p>
+          Add the details you know. You can leave optional information blank and
+          update it later.
+        </p>
+      </section>
 
-        {notice && (
-          <div className="add-supply-notice" role="status">
-            {notice}
-          </div>
-        )}
+      {notice && (
+        <div className="add-supply-notice" role="status">
+          {notice}
+        </div>
+      )}
 
-        {isLoadingEntry || isLoadingCategories ? (
-          <p className="add-supply-notice" role="status">
-            Loading your supply details...
-          </p>
-        ) : categoryLoadError ? (
-          <div className="add-supply-save-error" role="alert">
-            <p>{categoryLoadError}</p>
-            <button
-              className="add-supply-save"
-              type="button"
-              onClick={() => window.location.reload()}
-            >
-              Try Again
-            </button>
-          </div>
-        ) : entryId && hasEntryLoadError ? (
-          <div className="add-supply-save-error" role="alert">
-            <p>{errorMessage}</p>
-            <button
-              className="add-supply-save"
-              type="button"
-              onClick={() => setLoadAttempt((current) => current + 1)}
-            >
-              Try Again
-            </button>
-          </div>
-        ) : (
-          <form className="add-supply-form" onSubmit={handleSubmit} noValidate>
+      {isLoadingEntry || isLoadingCategories ? (
+        <p className="add-supply-notice" role="status">
+          Loading your supply details...
+        </p>
+      ) : categoryLoadError ? (
+        <div className="add-supply-save-error" role="alert">
+          <p>{categoryLoadError}</p>
+          <button
+            className="add-supply-save"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Try Again
+          </button>
+        </div>
+      ) : entryId && hasEntryLoadError ? (
+        <div className="add-supply-save-error" role="alert">
+          <p>{errorMessage}</p>
+          <button
+            className="add-supply-save"
+            type="button"
+            onClick={() => setLoadAttempt((current) => current + 1)}
+          >
+            Try Again
+          </button>
+        </div>
+      ) : (
+        <form className="add-supply-form" onSubmit={handleSubmit} noValidate>
+          <section className="add-supply-section">
+            <div className="add-supply-section-heading">
+              <h2>Supply Information</h2>
+              <p>Required fields are marked with an asterisk.</p>
+            </div>
+
+            <div className="add-supply-field">
+              <label htmlFor="supply-category">
+                Category <span>*</span>
+              </label>
+              <select
+                id="supply-category"
+                value={category}
+                onChange={(event) => {
+                  setCategory(event.target.value)
+                  clearError('category')
+                }}
+                aria-invalid={Boolean(errors.category)}
+                aria-describedby={
+                  errors.category ? 'supply-category-error' : undefined
+                }
+              >
+                <option value="">Choose a category</option>
+                {categories
+                  .filter(
+                    (item) =>
+                      enabledCategories.includes(item.value) ||
+                      (isEditing && item.value === category) ||
+                      (!isEditing && item.value === category),
+                  )
+                  .map((item) => {
+                    const isHidden = !enabledCategories.includes(item.value)
+
+                    return (
+                      <option
+                        value={item.value}
+                        key={item.value}
+                        disabled={isHidden}
+                      >
+                        {item.label}
+                        {isHidden ? ' (Hidden in Settings)' : ''}
+                      </option>
+                    )
+                  })}
+              </select>
+              {errors.category && (
+                <p
+                  id="supply-category-error"
+                  className="add-supply-field-error"
+                >
+                  {errors.category}
+                </p>
+              )}
+            </div>
+
+            <div className="add-supply-field">
+              <label htmlFor="supply-product">
+                Product <span>*</span>
+              </label>
+              <input
+                id="supply-product"
+                type="text"
+                value={productName}
+                onChange={(event) => {
+                  setProductName(event.target.value)
+                  clearError('productName')
+                }}
+                placeholder="e.g. Wool-Ease Thick & Quick"
+                aria-invalid={Boolean(errors.productName)}
+                aria-describedby={
+                  errors.productName ? 'supply-product-error' : undefined
+                }
+              />
+              {errors.productName && (
+                <p id="supply-product-error" className="add-supply-field-error">
+                  {errors.productName}
+                </p>
+              )}
+            </div>
+
+            <div className="add-supply-field">
+              <label htmlFor="supply-brand">Brand</label>
+              <input
+                id="supply-brand"
+                type="text"
+                value={brand}
+                onChange={(event) => setBrand(event.target.value)}
+                placeholder="e.g. Lion Brand"
+              />
+            </div>
+            <div className="add-supply-two-column">
+              <div className="add-supply-field">
+                <label htmlFor="supply-color">
+                  Color <span>*</span>
+                </label>
+                <input
+                  id="supply-color"
+                  type="text"
+                  list="supply-color-suggestions"
+                  value={color}
+                  onChange={(event) => {
+                    setColor(event.target.value)
+                    clearError('color')
+                  }}
+                  placeholder="e.g. Oatmeal, Multicolor, Natural/Undyed"
+                  aria-invalid={Boolean(errors.color)}
+                  aria-describedby={
+                    errors.color ? 'supply-color-error' : undefined
+                  }
+                />
+                <datalist id="supply-color-suggestions">
+                  <option value="Multicolor" />
+                  <option value="Natural/Undyed" />
+                </datalist>
+                {errors.color && (
+                  <p id="supply-color-error" className="add-supply-field-error">
+                    {errors.color}
+                  </p>
+                )}
+              </div>
+
+              <div className="add-supply-field">
+                <label htmlFor="supply-color-number">Color Number</label>
+                <input
+                  id="supply-color-number"
+                  type="text"
+                  value={colorNumber}
+                  onChange={(event) => setColorNumber(event.target.value)}
+                  placeholder="Optional color or shade number"
+                />
+              </div>
+            </div>
+
+            <div className="add-supply-field">
+              <label htmlFor="supply-color-family">Color Family</label>
+              <select
+                id="supply-color-family"
+                value={colorFamily}
+                onChange={(event) => setColorFamily(event.target.value)}
+              >
+                {colorFamilies.map((family) => (
+                  <option value={family.value} key={family.value}>
+                    {family.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <section className="add-supply-section">
               <div className="add-supply-section-heading">
-                <h2>Supply Information</h2>
-                <p>Required fields are marked with an asterisk.</p>
+                <h2>Material / Fiber Content</h2>
+                <p>Add fiber details when you know them.</p>
               </div>
 
-              <div className="add-supply-field">
-                <label htmlFor="supply-category">
-                  Category <span>*</span>
-                </label>
-                <select
-                  id="supply-category"
-                  value={category}
-                  onChange={(event) => {
-                    setCategory(event.target.value)
-                    clearError('category')
-                  }}
-                  aria-invalid={Boolean(errors.category)}
-                  aria-describedby={
-                    errors.category ? 'supply-category-error' : undefined
-                  }
-                >
-                  <option value="">Choose a category</option>
-                  {categories
-                    .filter(
-                      (item) =>
-                        enabledCategories.includes(item.value) ||
-                        (isEditing && item.value === category) ||
-                        (!isEditing && item.value === category),
-                    )
-                    .map((item) => {
-                      const isHidden = !enabledCategories.includes(item.value)
+              {fibers.map((fiber) => (
+                <div className="add-supply-fiber-row" key={fiber.id}>
+                  <div className="add-supply-fiber-material">
+                    <div className="add-supply-field">
+                      <label htmlFor={`fiber-name-${fiber.id}`}>Fiber</label>
+                      <select
+                        id={`fiber-name-${fiber.id}`}
+                        value={fiber.name}
+                        onChange={(event) => {
+                          updateFiber(fiber.id, 'name', event.target.value)
+                          if (event.target.value !== 'Other') {
+                            updateFiber(fiber.id, 'customName', '')
+                          }
+                        }}
+                      >
+                        <option value="">Choose a material</option>
+                        {fiberOptions.map((option) => (
+                          <option value={option} key={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                      return (
-                        <option
-                          value={item.value}
-                          key={item.value}
-                          disabled={isHidden}
-                        >
-                          {item.label}
-                          {isHidden ? ' (Hidden in Settings)' : ''}
-                        </option>
-                      )
-                    })}
-                </select>
-                {errors.category && (
-                  <p
-                    id="supply-category-error"
-                    className="add-supply-field-error"
+                    {fiber.name === 'Other' && (
+                      <div className="add-supply-field">
+                        <label htmlFor={`fiber-custom-${fiber.id}`}>
+                          Custom Material
+                        </label>
+                        <input
+                          id={`fiber-custom-${fiber.id}`}
+                          type="text"
+                          value={fiber.customName}
+                          onChange={(event) =>
+                            updateFiber(
+                              fiber.id,
+                              'customName',
+                              event.target.value,
+                            )
+                          }
+                          placeholder="Enter material name"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div className="add-supply-field add-supply-percentage-field">
+                    <label htmlFor={`fiber-percentage-${fiber.id}`}>
+                      Percentage
+                    </label>
+                    <div className="add-supply-percentage-input">
+                      <input
+                        id={`fiber-percentage-${fiber.id}`}
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="any"
+                        value={fiber.percentage}
+                        onChange={(event) =>
+                          updateFiber(
+                            fiber.id,
+                            'percentage',
+                            event.target.value,
+                          )
+                        }
+                        placeholder="e.g. 80"
+                      />
+                      <span>%</span>
+                    </div>
+                  </div>
+                  <button
+                    className="add-supply-remove-fiber"
+                    type="button"
+                    aria-label={`Remove ${fiber.name || 'fiber'} row`}
+                    onClick={() => removeFiber(fiber.id)}
+                    disabled={isSaving}
                   >
-                    {errors.category}
-                  </p>
-                )}
-              </div>
-
-              <div className="add-supply-field">
-                <label htmlFor="supply-product">
-                  Product <span>*</span>
-                </label>
-                <input
-                  id="supply-product"
-                  type="text"
-                  value={productName}
-                  onChange={(event) => {
-                    setProductName(event.target.value)
-                    clearError('productName')
-                  }}
-                  placeholder="e.g. Wool-Ease Thick & Quick"
-                  aria-invalid={Boolean(errors.productName)}
-                  aria-describedby={
-                    errors.productName ? 'supply-product-error' : undefined
-                  }
-                />
-                {errors.productName && (
-                  <p
-                    id="supply-product-error"
-                    className="add-supply-field-error"
-                  >
-                    {errors.productName}
-                  </p>
-                )}
-              </div>
-
-              <div className="add-supply-field">
-                <label htmlFor="supply-brand">Brand</label>
-                <input
-                  id="supply-brand"
-                  type="text"
-                  value={brand}
-                  onChange={(event) => setBrand(event.target.value)}
-                  placeholder="e.g. Lion Brand"
-                />
-              </div>
-              <div className="add-supply-two-column">
-                <div className="add-supply-field">
-                  <label htmlFor="supply-color">
-                    Color <span>*</span>
-                  </label>
-                  <input
-                    id="supply-color"
-                    type="text"
-                    list="supply-color-suggestions"
-                    value={color}
-                    onChange={(event) => {
-                      setColor(event.target.value)
-                      clearError('color')
-                    }}
-                    placeholder="e.g. Oatmeal, Multicolor, Natural/Undyed"
-                    aria-invalid={Boolean(errors.color)}
-                    aria-describedby={
-                      errors.color ? 'supply-color-error' : undefined
-                    }
-                  />
-                  <datalist id="supply-color-suggestions">
-                    <option value="Multicolor" />
-                    <option value="Natural/Undyed" />
-                  </datalist>
-                  {errors.color && (
-                    <p
-                      id="supply-color-error"
-                      className="add-supply-field-error"
-                    >
-                      {errors.color}
+                    ×
+                  </button>
+                  {errors[`fiber-${fiber.id}`] && (
+                    <p className="add-supply-field-error fiber-error">
+                      {errors[`fiber-${fiber.id}`]}
                     </p>
                   )}
                 </div>
+              ))}
 
-                <div className="add-supply-field">
-                  <label htmlFor="supply-color-number">Color Number</label>
+              {errors.fiberTotal && (
+                <p className="add-supply-field-error">{errors.fiberTotal}</p>
+              )}
+
+              <button
+                className="add-supply-add-fiber"
+                type="button"
+                onClick={addFiber}
+                disabled={isSaving}
+              >
+                ＋ Add Fiber
+              </button>
+            </section>
+
+            <div className="add-supply-field">
+              <label htmlFor="supply-barcode">Barcode</label>
+              <input
+                id="supply-barcode"
+                type="text"
+                inputMode="numeric"
+                value={barcode}
+                onChange={(event) => setBarcode(event.target.value)}
+                placeholder="Enter a barcode if available"
+              />
+            </div>
+          </section>
+
+          <section className="add-supply-section">
+            <div className="add-supply-section-heading">
+              <h2>My Inventory Details</h2>
+              <p>Track how much you have and where you keep it.</p>
+            </div>
+
+            <div className="add-supply-quantity-row">
+              <div className="add-supply-field add-supply-quantity-field">
+                <label htmlFor="supply-quantity">
+                  Quantity <span>*</span>
+                </label>
+                <div className="add-supply-quantity-control">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    disabled={Number(quantity) <= 1 || isSaving}
+                    onClick={() => {
+                      setQuantity((current) =>
+                        String(Math.max(1, (Number(current) || 1) - 1)),
+                      )
+                      clearError('quantity')
+                    }}
+                  >
+                    −
+                  </button>
                   <input
-                    id="supply-color-number"
-                    type="text"
-                    value={colorNumber}
-                    onChange={(event) => setColorNumber(event.target.value)}
-                    placeholder="Optional color or shade number"
+                    id="supply-quantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={quantity}
+                    onChange={(event) => {
+                      setQuantity(event.target.value)
+                      clearError('quantity')
+                    }}
+                    aria-invalid={Boolean(errors.quantity)}
+                    aria-describedby={
+                      errors.quantity ? 'supply-quantity-error' : undefined
+                    }
                   />
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={isSaving}
+                    onClick={() => {
+                      setQuantity((current) =>
+                        String(Math.max(0, Number(current) || 0) + 1),
+                      )
+                      clearError('quantity')
+                    }}
+                  >
+                    +
+                  </button>
                 </div>
+                {errors.quantity && (
+                  <p
+                    id="supply-quantity-error"
+                    className="add-supply-field-error"
+                  >
+                    {errors.quantity}
+                  </p>
+                )}
               </div>
 
-              <div className="add-supply-field">
-                <label htmlFor="supply-color-family">Color Family</label>
+              <div className="add-supply-field add-supply-unit-field">
+                <label htmlFor="supply-quantity-unit">Unit</label>
                 <select
-                  id="supply-color-family"
-                  value={colorFamily}
-                  onChange={(event) => setColorFamily(event.target.value)}
+                  id="supply-quantity-unit"
+                  value={quantityUnit}
+                  onChange={(event) => setQuantityUnit(event.target.value)}
                 >
-                  {colorFamilies.map((family) => (
-                    <option value={family.value} key={family.value}>
-                      {family.label}
+                  {quantityUnits.map((unit) => (
+                    <option value={unit} key={unit}>
+                      {unit.charAt(0).toUpperCase() + unit.slice(1)}
                     </option>
                   ))}
                 </select>
               </div>
+            </div>
 
-              <section className="add-supply-section">
-                <div className="add-supply-section-heading">
-                  <h2>Material / Fiber Content</h2>
-                  <p>Add fiber details when you know them.</p>
-                </div>
+            <div className="add-supply-field">
+              <label htmlFor="supply-storage">Storage Location</label>
+              <input
+                id="supply-storage"
+                type="text"
+                value={storageLocation}
+                onChange={(event) => setStorageLocation(event.target.value)}
+                placeholder="e.g. Blue basket, craft room shelf"
+              />
+            </div>
 
-                {fibers.map((fiber) => (
-                  <div className="add-supply-fiber-row" key={fiber.id}>
-                    <div className="add-supply-fiber-material">
-                      <div className="add-supply-field">
-                        <label htmlFor={`fiber-name-${fiber.id}`}>Fiber</label>
-                        <select
-                          id={`fiber-name-${fiber.id}`}
-                          value={fiber.name}
-                          onChange={(event) => {
-                            updateFiber(fiber.id, 'name', event.target.value)
-                            if (event.target.value !== 'Other') {
-                              updateFiber(fiber.id, 'customName', '')
-                            }
-                          }}
-                        >
-                          <option value="">Choose a material</option>
-                          {fiberOptions.map((option) => (
-                            <option value={option} key={option}>
-                              {option}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+            <div className="add-supply-field">
+              <label htmlFor="supply-notes">Notes</label>
+              <textarea
+                id="supply-notes"
+                rows={3}
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                placeholder="Anything else you'd like to remember?"
+              />
+            </div>
+          </section>
 
-                      {fiber.name === 'Other' && (
-                        <div className="add-supply-field">
-                          <label htmlFor={`fiber-custom-${fiber.id}`}>
-                            Custom Material
-                          </label>
-                          <input
-                            id={`fiber-custom-${fiber.id}`}
-                            type="text"
-                            value={fiber.customName}
-                            onChange={(event) =>
-                              updateFiber(
-                                fiber.id,
-                                'customName',
-                                event.target.value,
-                              )
-                            }
-                            placeholder="Enter material name"
-                          />
-                        </div>
-                      )}
-                    </div>
-                    <div className="add-supply-field add-supply-percentage-field">
-                      <label htmlFor={`fiber-percentage-${fiber.id}`}>
-                        Percentage
-                      </label>
-                      <div className="add-supply-percentage-input">
-                        <input
-                          id={`fiber-percentage-${fiber.id}`}
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="any"
-                          value={fiber.percentage}
-                          onChange={(event) =>
-                            updateFiber(
-                              fiber.id,
-                              'percentage',
-                              event.target.value,
-                            )
-                          }
-                          placeholder="e.g. 80"
-                        />
-                        <span>%</span>
-                      </div>
-                    </div>
-                    <button
-                      className="add-supply-remove-fiber"
-                      type="button"
-                      aria-label={`Remove ${fiber.name || 'fiber'} row`}
-                      onClick={() => removeFiber(fiber.id)}
-                      disabled={isSaving}
-                    >
-                      ×
-                    </button>
-                    {errors[`fiber-${fiber.id}`] && (
-                      <p className="add-supply-field-error fiber-error">
-                        {errors[`fiber-${fiber.id}`]}
-                      </p>
-                    )}
-                  </div>
-                ))}
+          <section className="add-supply-section">
+            <div className="add-supply-section-heading">
+              <h2>Specifications</h2>
+              <p>These details are optional.</p>
+            </div>
 
-                {errors.fiberTotal && (
-                  <p className="add-supply-field-error">{errors.fiberTotal}</p>
-                )}
-
-                <button
-                  className="add-supply-add-fiber"
-                  type="button"
-                  onClick={addFiber}
-                  disabled={isSaving}
+            {category === 'yarn' && (
+              <div className="add-supply-field">
+                <label htmlFor="supply-yarn-weight">Yarn Weight</label>
+                <select
+                  id="supply-yarn-weight"
+                  value={yarnWeight}
+                  onChange={(event) => setYarnWeight(event.target.value)}
                 >
-                  ＋ Add Fiber
-                </button>
-              </section>
+                  <option value="">Choose yarn weight</option>
+                  {yarnWeightOptions.map((option) => (
+                    <option value={option.value} key={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
+            {(category === 'yarn' || category === 'crochet_thread') && (
               <div className="add-supply-field">
-                <label htmlFor="supply-barcode">Barcode</label>
+                <label htmlFor="supply-hook-size">Recommended Hook Size</label>
                 <input
-                  id="supply-barcode"
+                  id="supply-hook-size"
                   type="text"
-                  inputMode="numeric"
-                  value={barcode}
-                  onChange={(event) => setBarcode(event.target.value)}
-                  placeholder="Enter a barcode if available"
+                  value={recommendedHookSize}
+                  onChange={(event) =>
+                    setRecommendedHookSize(event.target.value)
+                  }
+                  placeholder="e.g. H/8 (5 mm)"
                 />
               </div>
-            </section>
+            )}
 
-            <section className="add-supply-section">
-              <div className="add-supply-section-heading">
-                <h2>My Inventory Details</h2>
-                <p>Track how much you have and where you keep it.</p>
-              </div>
-
-              <div className="add-supply-quantity-row">
-                <div className="add-supply-field add-supply-quantity-field">
-                  <label htmlFor="supply-quantity">
-                    Quantity <span>*</span>
-                  </label>
-                  <div className="add-supply-quantity-control">
-                    <button
-                      type="button"
-                      aria-label="Decrease quantity"
-                      disabled={Number(quantity) <= 1 || isSaving}
-                      onClick={() => {
-                        setQuantity((current) =>
-                          String(Math.max(1, (Number(current) || 1) - 1)),
-                        )
-                        clearError('quantity')
-                      }}
-                    >
-                      −
-                    </button>
-                    <input
-                      id="supply-quantity"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={quantity}
-                      onChange={(event) => {
-                        setQuantity(event.target.value)
-                        clearError('quantity')
-                      }}
-                      aria-invalid={Boolean(errors.quantity)}
-                      aria-describedby={
-                        errors.quantity ? 'supply-quantity-error' : undefined
-                      }
-                    />
-                    <button
-                      type="button"
-                      aria-label="Increase quantity"
-                      disabled={isSaving}
-                      onClick={() => {
-                        setQuantity((current) =>
-                          String(Math.max(0, Number(current) || 0) + 1),
-                        )
-                        clearError('quantity')
-                      }}
-                    >
-                      +
-                    </button>
-                  </div>
-                  {errors.quantity && (
-                    <p
-                      id="supply-quantity-error"
-                      className="add-supply-field-error"
-                    >
-                      {errors.quantity}
-                    </p>
-                  )}
-                </div>
-
-                <div className="add-supply-field add-supply-unit-field">
-                  <label htmlFor="supply-quantity-unit">Unit</label>
-                  <select
-                    id="supply-quantity-unit"
-                    value={quantityUnit}
-                    onChange={(event) => setQuantityUnit(event.target.value)}
-                  >
-                    {quantityUnits.map((unit) => (
-                      <option value={unit} key={unit}>
-                        {unit.charAt(0).toUpperCase() + unit.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
+            {category === 'yarn' && (
               <div className="add-supply-field">
-                <label htmlFor="supply-storage">Storage Location</label>
+                <label htmlFor="supply-needle-size">
+                  Recommended Needle Size
+                </label>
                 <input
-                  id="supply-storage"
+                  id="supply-needle-size"
                   type="text"
-                  value={storageLocation}
-                  onChange={(event) => setStorageLocation(event.target.value)}
-                  placeholder="e.g. Blue basket, craft room shelf"
+                  value={recommendedNeedleSize}
+                  onChange={(event) =>
+                    setRecommendedNeedleSize(event.target.value)
+                  }
+                  placeholder="e.g. US 8 (5 mm)"
                 />
               </div>
+            )}
 
+            <div className="add-supply-two-column">
               <div className="add-supply-field">
-                <label htmlFor="supply-notes">Notes</label>
-                <textarea
-                  id="supply-notes"
-                  rows={3}
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Anything else you'd like to remember?"
+                <label htmlFor="supply-weight">Skein / Package Weight</label>
+                <input
+                  id="supply-weight"
+                  type="text"
+                  value={weightSize}
+                  onChange={(event) => setWeightSize(event.target.value)}
+                  placeholder="e.g. 5"
                 />
               </div>
-            </section>
-
-            <section className="add-supply-section">
-              <div className="add-supply-section-heading">
-                <h2>Specifications</h2>
-                <p>These details are optional.</p>
+              <div className="add-supply-field">
+                <label htmlFor="supply-weight-unit">Weight Unit</label>
+                <select
+                  id="supply-weight-unit"
+                  value={weightUnit}
+                  onChange={(event) => setWeightUnit(event.target.value)}
+                >
+                  <option value="">Choose unit</option>
+                  {weightUnits.map((unit) => (
+                    <option value={unit} key={unit}>
+                      {unit}
+                    </option>
+                  ))}
+                </select>
               </div>
-
-              {category === 'yarn' && (
-                <div className="add-supply-field">
-                  <label htmlFor="supply-yarn-weight">Yarn Weight</label>
-                  <select
-                    id="supply-yarn-weight"
-                    value={yarnWeight}
-                    onChange={(event) => setYarnWeight(event.target.value)}
+              <div className="add-supply-field">
+                <label htmlFor="supply-length">Length / Yardage</label>
+                <input
+                  id="supply-length"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={lengthValue}
+                  onChange={(event) => {
+                    setLengthValue(event.target.value)
+                    clearError('lengthValue')
+                  }}
+                  placeholder="e.g. 106"
+                  aria-invalid={Boolean(errors.lengthValue)}
+                  aria-describedby={
+                    errors.lengthValue ? 'supply-length-error' : undefined
+                  }
+                />
+                {errors.lengthValue && (
+                  <p
+                    id="supply-length-error"
+                    className="add-supply-field-error"
                   >
-                    <option value="">Choose yarn weight</option>
-                    {yarnWeightOptions.map((option) => (
-                      <option value={option.value} key={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+                    {errors.lengthValue}
+                  </p>
+                )}
+              </div>
+              <div className="add-supply-field">
+                <label htmlFor="supply-length-unit">Length Unit</label>
+                <select
+                  id="supply-length-unit"
+                  value={lengthUnit}
+                  onChange={(event) => setLengthUnit(event.target.value)}
+                >
+                  {lengthUnits.map((unit) => (
+                    <option value={unit} key={unit}>
+                      {unit}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-              {(category === 'yarn' || category === 'crochet_thread') && (
-                <div className="add-supply-field">
-                  <label htmlFor="supply-hook-size">
-                    Recommended Hook Size
-                  </label>
-                  <input
-                    id="supply-hook-size"
-                    type="text"
-                    value={recommendedHookSize}
-                    onChange={(event) =>
-                      setRecommendedHookSize(event.target.value)
-                    }
-                    placeholder="e.g. H/8 (5 mm)"
-                  />
-                </div>
-              )}
+            <div className="add-supply-field">
+              <label htmlFor="supply-dye-lot">Dye Lot</label>
+              <input
+                id="supply-dye-lot"
+                type="text"
+                value={dyeLot}
+                onChange={(event) => setDyeLot(event.target.value)}
+                placeholder="Optional dye lot number"
+              />
+            </div>
+          </section>
 
-              {category === 'yarn' && (
-                <div className="add-supply-field">
-                  <label htmlFor="supply-needle-size">
-                    Recommended Needle Size
-                  </label>
-                  <input
-                    id="supply-needle-size"
-                    type="text"
-                    value={recommendedNeedleSize}
-                    onChange={(event) =>
-                      setRecommendedNeedleSize(event.target.value)
-                    }
-                    placeholder="e.g. US 8 (5 mm)"
-                  />
-                </div>
-              )}
+          {errorMessage && (
+            <div className="add-supply-save-error" role="alert">
+              {errorMessage}
+            </div>
+          )}
 
-              <div className="add-supply-two-column">
-                <div className="add-supply-field">
-                  <label htmlFor="supply-weight">Skein / Package Weight</label>
+          {!isEditing && (
+            <label className="add-supply-catalog-option">
+              <input
+                type="checkbox"
+                checked={submitToCatalog}
+                onChange={(event) => setSubmitToCatalog(event.target.checked)}
+                disabled={isSaving}
+              />
+              <span className="add-supply-catalog-option-content">
+                <span className="add-supply-catalog-option-heading">
+                  <strong>Help grow the Shared Catalog</strong>
+                  <span className="add-supply-catalog-optional">OPTIONAL</span>
+                </span>
+                <span className="add-supply-catalog-option-description">
+                  Also submit this product to the Shared Catalog for review.
+                  Your product information helps other makers find their
+                  supplies. Your personal stash details remain private.
+                </span>
+              </span>
+            </label>
+          )}
+
+          <div className="add-supply-actions">
+            <button
+              className="add-supply-cancel"
+              type="button"
+              onClick={onBack}
+              disabled={isSaving}
+            >
+              Cancel
+            </button>
+            <button
+              className="add-supply-save"
+              type="submit"
+              disabled={isSaving}
+            >
+              {isSaving
+                ? 'Saving...'
+                : isEditing
+                  ? 'Save Changes'
+                  : 'Save to My Stash'}
+            </button>
+          </div>
+        </form>
+      )}
+      {showDuplicatePrompt && pendingEntryValues && (
+        <div className="duplicate-prompt-overlay">
+          <section
+            className="duplicate-prompt"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="duplicate-prompt-title"
+          >
+            <p className="add-supply-eyebrow">
+              Let's keep your stash organized
+            </p>
+
+            <h2 id="duplicate-prompt-title">We found a matching supply!</h2>
+
+            <p>
+              You already have this product in your stash. How would you like to
+              add it?
+            </p>
+
+            <h3>Choose the matching product</h3>
+
+            <div className="duplicate-product-options">
+              {duplicateMatches.map((match) => (
+                <label className="duplicate-option" key={match.id}>
                   <input
-                    id="supply-weight"
-                    type="text"
-                    value={weightSize}
-                    onChange={(event) => setWeightSize(event.target.value)}
-                    placeholder="e.g. 5"
-                  />
-                </div>
-                <div className="add-supply-field">
-                  <label htmlFor="supply-weight-unit">Weight Unit</label>
-                  <select
-                    id="supply-weight-unit"
-                    value={weightUnit}
-                    onChange={(event) => setWeightUnit(event.target.value)}
-                  >
-                    <option value="">Choose unit</option>
-                    {weightUnits.map((unit) => (
-                      <option value={unit} key={unit}>
-                        {unit}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="add-supply-field">
-                  <label htmlFor="supply-length">Length / Yardage</label>
-                  <input
-                    id="supply-length"
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={lengthValue}
-                    onChange={(event) => {
-                      setLengthValue(event.target.value)
-                      clearError('lengthValue')
+                    type="radio"
+                    name="duplicate-product"
+                    value={match.id}
+                    checked={selectedProductGroupId === match.id}
+                    onChange={() => {
+                      setSelectedProductGroupId(match.id)
+                      setSelectedInventoryEntryId('')
+                      setErrorMessage('')
                     }}
-                    placeholder="e.g. 106"
-                    aria-invalid={Boolean(errors.lengthValue)}
-                    aria-describedby={
-                      errors.lengthValue ? 'supply-length-error' : undefined
-                    }
                   />
-                  {errors.lengthValue && (
-                    <p
-                      id="supply-length-error"
-                      className="add-supply-field-error"
-                    >
-                      {errors.lengthValue}
-                    </p>
-                  )}
-                </div>
-                <div className="add-supply-field">
-                  <label htmlFor="supply-length-unit">Length Unit</label>
-                  <select
-                    id="supply-length-unit"
-                    value={lengthUnit}
-                    onChange={(event) => setLengthUnit(event.target.value)}
-                  >
-                    {lengthUnits.map((unit) => (
-                      <option value={unit} key={unit}>
-                        {unit}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+                  <span>
+                    <strong>{match.product_name}</strong>
+                    <small>
+                      {match.brand || 'Brand not recorded'}
+                      {' · '}
+                      {match.color}
+                      {match.color_number ? ` · ${match.color_number}` : ''}
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </div>
 
-              <div className="add-supply-field">
-                <label htmlFor="supply-dye-lot">Dye Lot</label>
-                <input
-                  id="supply-dye-lot"
-                  type="text"
-                  value={dyeLot}
-                  onChange={(event) => setDyeLot(event.target.value)}
-                  placeholder="Optional dye lot number"
-                />
-              </div>
-            </section>
+            {selectedProductGroupId && (
+              <>
+                <h3>Existing inventory records</h3>
+
+                {matchingInventoryEntries.filter(
+                  (entry) =>
+                    entry.product_group_id === selectedProductGroupId &&
+                    normalizeDyeLot(entry.dye_lot) ===
+                      normalizeDyeLot(pendingEntryValues.dye_lot) &&
+                    entry.quantity_unit === pendingEntryValues.quantity_unit,
+                ).length === 0 ? (
+                  <p>
+                    No matching inventory record exists for this dye lot and
+                    unit. Choosing Add to Existing will create a separate record
+                    under this product.
+                  </p>
+                ) : (
+                  matchingInventoryEntries
+                    .filter(
+                      (entry) =>
+                        entry.product_group_id === selectedProductGroupId &&
+                        normalizeDyeLot(entry.dye_lot) ===
+                          normalizeDyeLot(pendingEntryValues.dye_lot) &&
+                        entry.quantity_unit ===
+                          pendingEntryValues.quantity_unit,
+                    )
+                    .map((entry) => (
+                      <label className="duplicate-option" key={entry.id}>
+                        <input
+                          type="radio"
+                          name="duplicate-inventory-record"
+                          value={entry.id}
+                          checked={selectedInventoryEntryId === entry.id}
+                          onChange={() => {
+                            setSelectedInventoryEntryId(entry.id)
+                            setErrorMessage('')
+                          }}
+                        />
+                        <span>
+                          <strong>
+                            {entry.quantity} {entry.quantity_unit}
+                          </strong>
+                          <small>
+                            Dye lot: {entry.dye_lot || 'Not Recorded'}
+                          </small>
+                        </span>
+                      </label>
+                    ))
+                )}
+              </>
+            )}
 
             {errorMessage && (
-              <div className="add-supply-save-error" role="alert">
+              <p className="add-supply-save-error" role="alert">
                 {errorMessage}
-              </div>
+              </p>
             )}
 
-            {!isEditing && (
-              <label className="add-supply-catalog-option">
-                <input
-                  type="checkbox"
-                  checked={submitToCatalog}
-                  onChange={(event) => setSubmitToCatalog(event.target.checked)}
-                  disabled={isSaving}
-                />
-                <span className="add-supply-catalog-option-content">
-                  <span className="add-supply-catalog-option-heading">
-                    <strong>Help grow the Shared Catalog</strong>
-                    <span className="add-supply-catalog-optional">
-                      OPTIONAL
-                    </span>
-                  </span>
-                  <span className="add-supply-catalog-option-description">
-                    Also submit this product to the Shared Catalog for review.
-                    Your product information helps other makers find their
-                    supplies. Your personal stash details remain private.
-                  </span>
-                </span>
-              </label>
-            )}
-
-            <div className="add-supply-actions">
+            <div className="duplicate-prompt-actions">
               <button
-                className="add-supply-cancel"
+                className="button button-secondary"
                 type="button"
-                onClick={onBack}
                 disabled={isSaving}
+                onClick={() => void handleDuplicateChoice('add')}
+              >
+                {isSaving ? 'Saving...' : 'Add to Existing'}
+              </button>
+
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={isSaving}
+                onClick={() => void handleDuplicateChoice('separate')}
+              >
+                Create Separate Entry
+              </button>
+
+              <button
+                className="duplicate-cancel"
+                type="button"
+                disabled={isSaving}
+                onClick={() => {
+                  setShowDuplicatePrompt(false)
+                  setPendingEntryValues(null)
+                  setDuplicateMatches([])
+                  setMatchingInventoryEntries([])
+                  setSelectedProductGroupId('')
+                  setSelectedInventoryEntryId('')
+                  setErrorMessage('')
+                }}
               >
                 Cancel
               </button>
-              <button
-                className="add-supply-save"
-                type="submit"
-                disabled={isSaving}
-              >
-                {isSaving
-                  ? 'Saving...'
-                  : isEditing
-                    ? 'Save Changes'
-                    : 'Save to My Stash'}
-              </button>
             </div>
-          </form>
-        )}
-        {showDuplicatePrompt && pendingEntryValues && (
-          <div className="duplicate-prompt-overlay">
-            <section
-              className="duplicate-prompt"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="duplicate-prompt-title"
-            >
-              <p className="add-supply-eyebrow">
-                Let's keep your stash organized
-              </p>
-
-              <h2 id="duplicate-prompt-title">We found a matching supply!</h2>
-
-              <p>
-                You already have this product in your stash. How would you like
-                to add it?
-              </p>
-
-              <h3>Choose the matching product</h3>
-
-              <div className="duplicate-product-options">
-                {duplicateMatches.map((match) => (
-                  <label className="duplicate-option" key={match.id}>
-                    <input
-                      type="radio"
-                      name="duplicate-product"
-                      value={match.id}
-                      checked={selectedProductGroupId === match.id}
-                      onChange={() => {
-                        setSelectedProductGroupId(match.id)
-                        setSelectedInventoryEntryId('')
-                        setErrorMessage('')
-                      }}
-                    />
-                    <span>
-                      <strong>{match.product_name}</strong>
-                      <small>
-                        {match.brand || 'Brand not recorded'}
-                        {' · '}
-                        {match.color}
-                        {match.color_number ? ` · ${match.color_number}` : ''}
-                      </small>
-                    </span>
-                  </label>
-                ))}
-              </div>
-
-              {selectedProductGroupId && (
-                <>
-                  <h3>Existing inventory records</h3>
-
-                  {matchingInventoryEntries.filter(
-                    (entry) =>
-                      entry.product_group_id === selectedProductGroupId &&
-                      normalizeDyeLot(entry.dye_lot) ===
-                        normalizeDyeLot(pendingEntryValues.dye_lot) &&
-                      entry.quantity_unit === pendingEntryValues.quantity_unit,
-                  ).length === 0 ? (
-                    <p>
-                      No matching inventory record exists for this dye lot and
-                      unit. Choosing Add to Existing will create a separate
-                      record under this product.
-                    </p>
-                  ) : (
-                    matchingInventoryEntries
-                      .filter(
-                        (entry) =>
-                          entry.product_group_id === selectedProductGroupId &&
-                          normalizeDyeLot(entry.dye_lot) ===
-                            normalizeDyeLot(pendingEntryValues.dye_lot) &&
-                          entry.quantity_unit ===
-                            pendingEntryValues.quantity_unit,
-                      )
-                      .map((entry) => (
-                        <label className="duplicate-option" key={entry.id}>
-                          <input
-                            type="radio"
-                            name="duplicate-inventory-record"
-                            value={entry.id}
-                            checked={selectedInventoryEntryId === entry.id}
-                            onChange={() => {
-                              setSelectedInventoryEntryId(entry.id)
-                              setErrorMessage('')
-                            }}
-                          />
-                          <span>
-                            <strong>
-                              {entry.quantity} {entry.quantity_unit}
-                            </strong>
-                            <small>
-                              Dye lot: {entry.dye_lot || 'Not Recorded'}
-                            </small>
-                          </span>
-                        </label>
-                      ))
-                  )}
-                </>
-              )}
-
-              {errorMessage && (
-                <p className="add-supply-save-error" role="alert">
-                  {errorMessage}
-                </p>
-              )}
-
-              <div className="duplicate-prompt-actions">
-                <button
-                  className="button button-secondary"
-                  type="button"
-                  disabled={isSaving}
-                  onClick={() => void handleDuplicateChoice('add')}
-                >
-                  {isSaving ? 'Saving...' : 'Add to Existing'}
-                </button>
-
-                <button
-                  className="button button-primary"
-                  type="button"
-                  disabled={isSaving}
-                  onClick={() => void handleDuplicateChoice('separate')}
-                >
-                  Create Separate Entry
-                </button>
-
-                <button
-                  className="duplicate-cancel"
-                  type="button"
-                  disabled={isSaving}
-                  onClick={() => {
-                    setShowDuplicatePrompt(false)
-                    setPendingEntryValues(null)
-                    setDuplicateMatches([])
-                    setMatchingInventoryEntries([])
-                    setSelectedProductGroupId('')
-                    setSelectedInventoryEntryId('')
-                    setErrorMessage('')
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </section>
-          </div>
-        )}
-      </div>
-    </main>
+          </section>
+        </div>
+      )}
+    </PageLayout>
   )
 }
 

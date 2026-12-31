@@ -7,11 +7,6 @@
   color: var(--charcoal);
 }
 
-.legal-shell {
-  width: min(100%, 1120px);
-  margin: 0 auto;
-}
-
 /* Public-page navigation in the shared header. */
 
 .legal-nav {
@@ -37,8 +32,7 @@
 /* Legal document card */
 
 .legal-content {
-  width: min(100%, 850px);
-  margin: 0 auto 48px;
+  margin: 0 0 48px;
   padding: 40px 48px;
   border: 1px solid var(--border);
   border-radius: 16px;

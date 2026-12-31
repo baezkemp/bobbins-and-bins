@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../services/supabase'
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import '../styles/SupplyDetails.css'
 
@@ -222,113 +223,110 @@ function SupplyDetails({
   )
 
   return (
-    <main className="supply-details-page">
-      <div className="supply-details-shell">
-        <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
-        {notice && (
-          <p className="dashboard-notice" role="status" aria-live="polite">
-            {notice}
+    <PageLayout className="supply-details-page" width="wide">
+      <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
+      {notice && (
+        <p className="dashboard-notice" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
+
+      <section className="supply-details-heading">
+        <div className="supply-details-color-mark" aria-hidden="true" />
+        <div className="supply-details-title">
+          <p className="supply-details-eyebrow">
+            {categoryLabels[entry.category] ?? entry.category}
           </p>
-        )}
+          <h1>{entry.product_name}</h1>
+          {entry.brand && (
+            <p className="supply-details-brand-name">{entry.brand}</p>
+          )}
+        </div>
+        <button
+          className="supply-details-edit"
+          type="button"
+          onClick={() => onEdit(entry.id)}
+        >
+          Edit Supply
+        </button>
+      </section>
 
-        <section className="supply-details-heading">
-          <div className="supply-details-color-mark" aria-hidden="true" />
-          <div className="supply-details-title">
-            <p className="supply-details-eyebrow">
-              {categoryLabels[entry.category] ?? entry.category}
-            </p>
-            <h1>{entry.product_name}</h1>
-            {entry.brand && (
-              <p className="supply-details-brand-name">{entry.brand}</p>
-            )}
-          </div>
-          <button
-            className="supply-details-edit"
-            type="button"
-            onClick={() => onEdit(entry.id)}
-          >
-            Edit Supply
-          </button>
-        </section>
+      <section className="supply-details-section">
+        <h2>Product &amp; My Stash</h2>
+        <div className="supply-details-grid">
+          {detail('Color', entry.color)}
+          {detail(
+            'Color family',
+            entry.color_family
+              ? (colorFamilyLabels[entry.color_family] ?? entry.color_family)
+              : null,
+          )}
+          {detail('Color number', entry.color_number)}
+          {detail('Barcode', entry.barcode)}
+          {detail(
+            'Quantity',
+            `${entry.quantity} ${entry.quantity_unit ?? 'units'}`,
+          )}
+          {detail('Dye lot', entry.dye_lot)}
+          {detail('Storage location', entry.storage_location)}
+          {detail('Added to stash', formatDate(entry.created_at))}
+        </div>
+      </section>
 
-        <section className="supply-details-section">
-          <h2>Product &amp; My Stash</h2>
-          <div className="supply-details-grid">
-            {detail('Color', entry.color)}
-            {detail(
-              'Color family',
-              entry.color_family
-                ? (colorFamilyLabels[entry.color_family] ?? entry.color_family)
+      <section className="supply-details-section">
+        <h2>Specifications</h2>
+        <div className="supply-details-grid">
+          {detail(
+            'Skein / Package Weight',
+            entry.weight_size
+              ? `${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`
+              : null,
+          )}
+          {entry.category === 'yarn' &&
+            detail(
+              'Yarn Weight',
+              entry.yarn_weight
+                ? (yarnWeightLabels[entry.yarn_weight] ?? entry.yarn_weight)
                 : null,
             )}
-            {detail('Color number', entry.color_number)}
-            {detail('Barcode', entry.barcode)}
-            {detail(
-              'Quantity',
-              `${entry.quantity} ${entry.quantity_unit ?? 'units'}`,
-            )}
-            {detail('Dye lot', entry.dye_lot)}
-            {detail('Storage location', entry.storage_location)}
-            {detail('Added to stash', formatDate(entry.created_at))}
-          </div>
-        </section>
-
-        <section className="supply-details-section">
-          <h2>Specifications</h2>
-          <div className="supply-details-grid">
-            {detail(
-              'Skein / Package Weight',
-              entry.weight_size
-                ? `${entry.weight_size}${entry.weight_unit ? ` ${entry.weight_unit}` : ''}`
-                : null,
-            )}
-            {entry.category === 'yarn' &&
-              detail(
-                'Yarn Weight',
-                entry.yarn_weight
-                  ? (yarnWeightLabels[entry.yarn_weight] ?? entry.yarn_weight)
-                  : null,
-              )}
-            {(entry.category === 'yarn' ||
-              entry.category === 'crochet_thread') &&
-              detail('Recommended Hook Size', entry.recommended_hook_size)}
-            {entry.category === 'yarn' &&
-              detail('Recommended Needle Size', entry.recommended_needle_size)}
-            {detail(
-              'Length',
-              entry.length_value !== null
-                ? `${entry.length_value}${entry.length_unit ? ` ${entry.length_unit}` : ''}`
-                : null,
-            )}
-            {detail(
-              'Fiber content',
-              fiberDescription.length > 0 ? fiberDescription.join(' · ') : null,
-            )}
-          </div>
-          {entry.weight_size === null &&
-            entry.yarn_weight === null &&
-            entry.recommended_needle_size === null &&
-            entry.recommended_hook_size === null &&
-            entry.length_value === null &&
-            fiberDescription.length === 0 && (
-              <p className="supply-details-empty">
-                No additional specifications have been added yet.
-              </p>
-            )}
-        </section>
-
-        <section className="supply-details-section">
-          <h2>My Notes &amp; Projects</h2>
-          {entry.notes ? (
-            <p className="supply-details-notes">{entry.notes}</p>
-          ) : (
+          {(entry.category === 'yarn' || entry.category === 'crochet_thread') &&
+            detail('Recommended Hook Size', entry.recommended_hook_size)}
+          {entry.category === 'yarn' &&
+            detail('Recommended Needle Size', entry.recommended_needle_size)}
+          {detail(
+            'Length',
+            entry.length_value !== null
+              ? `${entry.length_value}${entry.length_unit ? ` ${entry.length_unit}` : ''}`
+              : null,
+          )}
+          {detail(
+            'Fiber content',
+            fiberDescription.length > 0 ? fiberDescription.join(' · ') : null,
+          )}
+        </div>
+        {entry.weight_size === null &&
+          entry.yarn_weight === null &&
+          entry.recommended_needle_size === null &&
+          entry.recommended_hook_size === null &&
+          entry.length_value === null &&
+          fiberDescription.length === 0 && (
             <p className="supply-details-empty">
-              No personal notes have been added yet.
+              No additional specifications have been added yet.
             </p>
           )}
-        </section>
-      </div>
-    </main>
+      </section>
+
+      <section className="supply-details-section">
+        <h2>My Notes &amp; Projects</h2>
+        {entry.notes ? (
+          <p className="supply-details-notes">{entry.notes}</p>
+        ) : (
+          <p className="supply-details-empty">
+            No personal notes have been added yet.
+          </p>
+        )}
+      </section>
+    </PageLayout>
   )
 }
 

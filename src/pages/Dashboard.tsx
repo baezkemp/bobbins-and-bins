@@ -1,3 +1,4 @@
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
 import '../styles/Dashboard.css'
@@ -126,60 +127,58 @@ function Dashboard({
   }
 
   return (
-    <main className="dashboard-page">
-      <div className="dashboard-shell">
-        <Header onSettings={onSettings} />
+    <PageLayout className="dashboard-page" width="wide">
+      <Header onSettings={onSettings} />
 
-        <section className="dashboard-welcome">
-          <h1>Hello, maker!</h1>
-          <p className="dashboard-subtitle">
-            What are we keeping track of today?
-          </p>
-        </section>
+      <section className="dashboard-welcome">
+        <h1>Hello, maker!</h1>
+        <p className="dashboard-subtitle">
+          What are we keeping track of today?
+        </p>
+      </section>
 
-        <section className="dashboard-actions" aria-label="Main actions">
-          {dashboardActions.map((action) => (
-            <button
-              className={`dashboard-card dashboard-card-${action.color}`}
-              key={action.title}
-              type="button"
-              onClick={() => handleAction(action.icon)}
-            >
-              <span className="dashboard-card-icon">
-                <DashboardIcon name={action.icon} />
-              </span>
-              <span className="dashboard-card-title">{action.title}</span>
-              <span className="dashboard-card-description">
-                {action.subtitle}
-              </span>
-            </button>
-          ))}
-        </section>
-
-        <section className="inspiration-card">
-          <p className="eyebrow">A Little Inspiration</p>
-          <p className="inspiration-copy">
-            Every stitch, every color, every little project starts with an idea.
-          </p>
-        </section>
-
-        {notice && (
-          <p className="dashboard-notice" role="status" aria-live="polite">
-            {notice}
-          </p>
-        )}
-
-        <footer className="dashboard-footer">
+      <section className="dashboard-actions" aria-label="Main actions">
+        {dashboardActions.map((action) => (
           <button
-            className="dashboard-signout"
+            className={`dashboard-card dashboard-card-${action.color}`}
+            key={action.title}
             type="button"
-            disabled={isSubmitting}
-            onClick={onSignOut}
+            onClick={() => handleAction(action.icon)}
           >
-            {isSubmitting ? 'Signing out...' : 'Sign out'}
+            <span className="dashboard-card-icon">
+              <DashboardIcon name={action.icon} />
+            </span>
+            <span className="dashboard-card-title">{action.title}</span>
+            <span className="dashboard-card-description">
+              {action.subtitle}
+            </span>
           </button>
-        </footer>
-      </div>
+        ))}
+      </section>
+
+      <section className="inspiration-card">
+        <p className="eyebrow">A Little Inspiration</p>
+        <p className="inspiration-copy">
+          Every stitch, every color, every little project starts with an idea.
+        </p>
+      </section>
+
+      {notice && (
+        <p className="dashboard-notice" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
+
+      <footer className="dashboard-footer">
+        <button
+          className="dashboard-signout"
+          type="button"
+          disabled={isSubmitting}
+          onClick={onSignOut}
+        >
+          {isSubmitting ? 'Signing out...' : 'Sign out'}
+        </button>
+      </footer>
 
       <BottomNav
         activePage="home"
@@ -188,7 +187,7 @@ function Dashboard({
         onAdd={onAddSupply}
         onFind={onFind}
       />
-    </main>
+    </PageLayout>
   )
 }
 

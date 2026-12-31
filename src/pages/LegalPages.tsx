@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import aboutMarkdown from '../../docs/policies/about.md?raw'
 import privacyMarkdown from '../../docs/policies/privacy-policy.md?raw'
 import termsMarkdown from '../../docs/policies/terms-of-service.md?raw'
-
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import '../styles/LegalPages.css'
 
@@ -33,40 +33,38 @@ function LegalPage({ content }: LegalPageProps) {
   const backLabel = returnLabels[returnTo] ?? 'Back to welcome'
 
   return (
-    <main className="legal-page">
-      <div className="legal-shell">
-        <Header
-          onBack={() => navigate(returnTo)}
-          backLabel={backLabel}
-          brandTo="/"
-          showSettings={false}
-          rightContent={
-            <nav className="legal-nav" aria-label="Information pages">
-              <NavLink to="/about" state={{ returnTo }}>
-                About
-              </NavLink>
-              <NavLink to="/privacy" state={{ returnTo }}>
-                Privacy
-              </NavLink>
-              <NavLink to="/terms" state={{ returnTo }}>
-                Terms
-              </NavLink>
-            </nav>
-          }
-        />
+    <PageLayout className="legal-page" width="wide">
+      <Header
+        onBack={() => navigate(returnTo)}
+        backLabel={backLabel}
+        brandTo="/"
+        showSettings={false}
+        rightContent={
+          <nav className="legal-nav" aria-label="Information pages">
+            <NavLink to="/about" state={{ returnTo }}>
+              About
+            </NavLink>
+            <NavLink to="/privacy" state={{ returnTo }}>
+              Privacy
+            </NavLink>
+            <NavLink to="/terms" state={{ returnTo }}>
+              Terms
+            </NavLink>
+          </nav>
+        }
+      />
 
-        <article className="legal-content">
-          <div className="legal-document">
-            <ReactMarkdown>{content}</ReactMarkdown>
-          </div>
-        </article>
+      <article className="legal-content">
+        <div className="legal-document">
+          <ReactMarkdown>{content}</ReactMarkdown>
+        </div>
+      </article>
 
-        <footer className="legal-footer">
-          <Link to="/">Back to Bobbins &amp; Bins</Link>
-          <span>For every skein, spool &amp; stitch.</span>
-        </footer>
-      </div>
-    </main>
+      <footer className="legal-footer">
+        <Link to="/">Back to Bobbins &amp; Bins</Link>
+        <span>For every skein, spool &amp; stitch.</span>
+      </footer>
+    </PageLayout>
   )
 }
 

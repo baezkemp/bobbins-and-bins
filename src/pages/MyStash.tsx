@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../services/supabase'
+import PageLayout from '../components/layout/PageLayout'
 import BottomNav from '../components/layout/BottomNav'
 import Header from '../components/layout/Header'
 import LoadingState from '../components/shared/LoadingState'
@@ -955,283 +956,277 @@ function MyStash({
   }
 
   return (
-    <main className="stash-page">
-      <div className="stash-shell">
-        <Header onBack={onBack} backLabel="Home" onSettings={onSettings} />
-        {notice && (
-          <p className="dashboard-notice" role="status" aria-live="polite">
-            {notice}
-          </p>
-        )}
-        <section className="stash-heading">
-          <div>
-            <p className="stash-eyebrow">Your collection</p>
-            <h1>My Stash</h1>
-            <p className="stash-count">
-              {
-                new Set(
-                  visibleEntries.map(
-                    (entry) => entry.product_group_id ?? entry.id,
-                  ),
-                ).size
-              }{' '}
-              {new Set(
+    <PageLayout className="stash-page" width="wide">
+      <Header onBack={onBack} backLabel="Home" onSettings={onSettings} />
+      {notice && (
+        <p className="dashboard-notice" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
+      <section className="stash-heading">
+        <div>
+          <p className="stash-eyebrow">Your collection</p>
+          <h1>My Stash</h1>
+          <p className="stash-count">
+            {
+              new Set(
                 visibleEntries.map(
                   (entry) => entry.product_group_id ?? entry.id,
                 ),
-              ).size === 1
-                ? 'product'
-                : 'products'}
-              {visibleEntries.length === 1 ? 'entry' : 'entries'}
-            </p>
-          </div>
+              ).size
+            }{' '}
+            {new Set(
+              visibleEntries.map((entry) => entry.product_group_id ?? entry.id),
+            ).size === 1
+              ? 'product'
+              : 'products'}
+            {visibleEntries.length === 1 ? 'entry' : 'entries'}
+          </p>
+        </div>
+        <button
+          className="stash-add-button"
+          type="button"
+          onClick={onAddSupply}
+        >
+          <span aria-hidden="true">＋</span> Grow My Stash
+        </button>
+      </section>
+
+      <section className="stash-toolbar" aria-label="Stash tools">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search your stash..."
+          ariaLabel="Search your stash"
+        />
+
+        <div className="stash-toolbar-controls">
           <button
-            className="stash-add-button"
+            className={`stash-tool-button ${showFilters ? 'is-active' : ''}`}
             type="button"
-            onClick={onAddSupply}
+            onClick={() => setShowFilters((visible) => !visible)}
+            aria-expanded={showFilters}
           >
-            <span aria-hidden="true">＋</span> Grow My Stash
+            <span aria-hidden="true">☷</span> Filter
+            {hasActiveFilters && <span className="stash-filter-dot" />}
           </button>
-        </section>
 
-        <section className="stash-toolbar" aria-label="Stash tools">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Search your stash..."
-            ariaLabel="Search your stash"
-          />
-
-          <div className="stash-toolbar-controls">
-            <button
-              className={`stash-tool-button ${showFilters ? 'is-active' : ''}`}
-              type="button"
-              onClick={() => setShowFilters((visible) => !visible)}
-              aria-expanded={showFilters}
+          <label className="stash-sort-control">
+            <span aria-hidden="true">↕</span>
+            <span>Sort</span>
+            <select
+              aria-label="Sort stash"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortOption)}
             >
-              <span aria-hidden="true">☷</span> Filter
-              {hasActiveFilters && <span className="stash-filter-dot" />}
-            </button>
+              {Object.entries(sortLabels).map(([value, label]) => (
+                <option value={value} key={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-            <label className="stash-sort-control">
-              <span aria-hidden="true">↕</span>
-              <span>Sort</span>
+          <label className="stash-view-control">
+            <span>View</span>
+            <select
+              aria-label="Stash view"
+              value={view}
+              onChange={(event) =>
+                onViewChange(event.target.value as StashView)
+              }
+            >
+              {Object.entries(viewLabels).map(([value, label]) => (
+                <option value={value} key={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {showFilters && (
+        <section className="stash-filter-panel" aria-label="Filter stash">
+          <div className="stash-filter-heading">
+            <h2>Filter your stash</h2>
+            <button type="button" onClick={clearFilters}>
+              Clear filters
+            </button>
+          </div>
+
+          <div className="stash-filter-grid">
+            <label>
+              Category
               <select
-                aria-label="Sort stash"
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortOption)}
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value)}
               >
-                {Object.entries(sortLabels).map(([value, label]) => (
-                  <option value={value} key={value}>
-                    {label}
+                <option value="">All categories</option>
+                {categories.map((category) => (
+                  <option value={category} key={category}>
+                    {titleCase(category)}
                   </option>
                 ))}
               </select>
             </label>
 
-            <label className="stash-view-control">
-              <span>View</span>
+            <label>
+              Color Family
               <select
-                aria-label="Stash view"
-                value={view}
-                onChange={(event) =>
-                  onViewChange(event.target.value as StashView)
-                }
+                value={colorFamilyFilter}
+                onChange={(event) => setColorFamilyFilter(event.target.value)}
               >
-                {Object.entries(viewLabels).map(([value, label]) => (
-                  <option value={value} key={value}>
-                    {label}
+                <option value="">All color families</option>
+                {colorFamilies.map((family) => (
+                  <option value={family.value} key={family.value}>
+                    {family.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Material / Fiber
+              <select
+                value={fiberFilter}
+                onChange={(event) => setFiberFilter(event.target.value)}
+              >
+                <option value="">All materials</option>
+                {fiberNames.map((fiber) => (
+                  <option value={fiber} key={fiber}>
+                    {fiber}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Yarn Weight
+              <select
+                value={weightFilter}
+                onChange={(event) => setWeightFilter(event.target.value)}
+              >
+                <option value="">All weights</option>
+                {weights.map((weight) => (
+                  <option value={weight} key={weight}>
+                    {weight}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Storage Location
+              <select
+                value={storageFilter}
+                onChange={(event) => setStorageFilter(event.target.value)}
+              >
+                <option value="">All locations</option>
+                {storageLocations.map((location) => (
+                  <option value={location} key={location}>
+                    {location}
                   </option>
                 ))}
               </select>
             </label>
           </div>
         </section>
+      )}
 
-        {showFilters && (
-          <section className="stash-filter-panel" aria-label="Filter stash">
-            <div className="stash-filter-heading">
-              <h2>Filter your stash</h2>
-              <button type="button" onClick={clearFilters}>
-                Clear filters
-              </button>
-            </div>
-
-            <div className="stash-filter-grid">
-              <label>
-                Category
-                <select
-                  value={categoryFilter}
-                  onChange={(event) => setCategoryFilter(event.target.value)}
-                >
-                  <option value="">All categories</option>
-                  {categories.map((category) => (
-                    <option value={category} key={category}>
-                      {titleCase(category)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Color Family
-                <select
-                  value={colorFamilyFilter}
-                  onChange={(event) => setColorFamilyFilter(event.target.value)}
-                >
-                  <option value="">All color families</option>
-                  {colorFamilies.map((family) => (
-                    <option value={family.value} key={family.value}>
-                      {family.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Material / Fiber
-                <select
-                  value={fiberFilter}
-                  onChange={(event) => setFiberFilter(event.target.value)}
-                >
-                  <option value="">All materials</option>
-                  {fiberNames.map((fiber) => (
-                    <option value={fiber} key={fiber}>
-                      {fiber}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Yarn Weight
-                <select
-                  value={weightFilter}
-                  onChange={(event) => setWeightFilter(event.target.value)}
-                >
-                  <option value="">All weights</option>
-                  {weights.map((weight) => (
-                    <option value={weight} key={weight}>
-                      {weight}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Storage Location
-                <select
-                  value={storageFilter}
-                  onChange={(event) => setStorageFilter(event.target.value)}
-                >
-                  <option value="">All locations</option>
-                  {storageLocations.map((location) => (
-                    <option value={location} key={location}>
-                      {location}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </section>
-        )}
-
-        {isLoading ? (
-          <LoadingState
-            message="Gathering your stash..."
-            className="stash-state"
-            spinnerClassName="stash-spinner"
-          />
-        ) : errorMessage ? (
-          <div className="stash-state stash-error" role="alert">
-            <h2>We couldn't load your stash.</h2>
-            <p>{errorMessage}</p>
+      {isLoading ? (
+        <LoadingState
+          message="Gathering your stash..."
+          className="stash-state"
+          spinnerClassName="stash-spinner"
+        />
+      ) : errorMessage ? (
+        <div className="stash-state stash-error" role="alert">
+          <h2>We couldn't load your stash.</h2>
+          <p>{errorMessage}</p>
+          <button
+            className="stash-secondary-button"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </button>
+        </div>
+      ) : visibleEntries.length === 0 ? (
+        <div className="stash-empty-state">
+          <div className="stash-empty-art" aria-hidden="true">
+            <span>✳</span>
+            <span>◌</span>
+            <span>✧</span>
+          </div>
+          <p className="stash-eyebrow">
+            {entries.length > 0 ? 'Your selected categories' : 'A fresh start'}
+          </p>
+          <h2>
+            {entries.length > 0
+              ? 'No supplies in your selected categories.'
+              : 'Your stash is ready to grow.'}
+          </h2>
+          <p>
+            {entries.length > 0
+              ? 'Your supplies in other categories are still saved. You can turn those categories back on in Settings.'
+              : 'Add your yarn, thread, and other supplies to keep everything together in one cozy place.'}
+          </p>
+          <div className="stash-empty-actions">
+            <button
+              className="stash-add-button"
+              type="button"
+              onClick={onAddSupply}
+            >
+              Grow My Stash
+            </button>
             <button
               className="stash-secondary-button"
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={onAddSupply}
             >
-              Try again
+              Scan a Barcode
             </button>
           </div>
-        ) : visibleEntries.length === 0 ? (
-          <div className="stash-empty-state">
-            <div className="stash-empty-art" aria-hidden="true">
-              <span>✳</span>
-              <span>◌</span>
-              <span>✧</span>
-            </div>
-            <p className="stash-eyebrow">
-              {entries.length > 0
-                ? 'Your selected categories'
-                : 'A fresh start'}
-            </p>
-            <h2>
-              {entries.length > 0
-                ? 'No supplies in your selected categories.'
-                : 'Your stash is ready to grow.'}
-            </h2>
-            <p>
-              {entries.length > 0
-                ? 'Your supplies in other categories are still saved. You can turn those categories back on in Settings.'
-                : 'Add your yarn, thread, and other supplies to keep everything together in one cozy place.'}
-            </p>
-            <div className="stash-empty-actions">
-              <button
-                className="stash-add-button"
-                type="button"
-                onClick={onAddSupply}
-              >
-                Grow My Stash
-              </button>
-              <button
-                className="stash-secondary-button"
-                type="button"
-                onClick={onAddSupply}
-              >
-                Scan a Barcode
-              </button>
-            </div>
+        </div>
+      ) : filteredGroups.length === 0 ? (
+        <div className="stash-no-results">
+          <div className="stash-no-results-icon" aria-hidden="true">
+            ⌕
           </div>
-        ) : filteredGroups.length === 0 ? (
-          <div className="stash-no-results">
-            <div className="stash-no-results-icon" aria-hidden="true">
-              ⌕
-            </div>
-            <h2>No supplies found</h2>
-            <p>
-              We couldn't find anything matching that search or those filters.
-              Your stash entries are still here.
-            </p>
-            <div className="stash-empty-actions">
-              <button
-                className="stash-secondary-button"
-                type="button"
-                onClick={clearSearchAndFilters}
-              >
-                Clear Search &amp; Filters
-              </button>
-              <button
-                className="stash-text-button"
-                type="button"
-                onClick={() => setSearch('')}
-              >
-                Try Another Search
-              </button>
-            </div>
+          <h2>No supplies found</h2>
+          <p>
+            We couldn't find anything matching that search or those filters.
+            Your stash entries are still here.
+          </p>
+          <div className="stash-empty-actions">
+            <button
+              className="stash-secondary-button"
+              type="button"
+              onClick={clearSearchAndFilters}
+            >
+              Clear Search &amp; Filters
+            </button>
+            <button
+              className="stash-text-button"
+              type="button"
+              onClick={() => setSearch('')}
+            >
+              Try Another Search
+            </button>
           </div>
-        ) : (
-          <section className="stash-results" aria-label="Your stash entries">
-            <div className="stash-results-heading">
-              <h2>Your supplies</h2>
-              <span>{filteredGroups.length} shown</span>
-            </div>
-            <div className={`stash-entry-list stash-layout-${view}`}>
-              {filteredGroups.map(renderProductGroup)}
-            </div>
-          </section>
-        )}
-      </div>
+        </div>
+      ) : (
+        <section className="stash-results" aria-label="Your stash entries">
+          <div className="stash-results-heading">
+            <h2>Your supplies</h2>
+            <span>{filteredGroups.length} shown</span>
+          </div>
+          <div className={`stash-entry-list stash-layout-${view}`}>
+            {filteredGroups.map(renderProductGroup)}
+          </div>
+        </section>
+      )}
 
       {entryToAddQuantity && (
         <div className="stash-dialog-backdrop">
@@ -1426,7 +1421,7 @@ function MyStash({
         onAdd={onAddSupply}
         onFind={onFind}
       />
-    </main>
+    </PageLayout>
   )
 }
 

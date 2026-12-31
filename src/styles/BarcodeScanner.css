@@ -7,11 +7,6 @@
   color: var(--charcoal);
 }
 
-.barcode-scanner-shell {
-  width: min(100%, 760px);
-  margin: 0 auto;
-}
-
 .barcode-scanner-heading {
   padding: 38px 0 28px;
 }

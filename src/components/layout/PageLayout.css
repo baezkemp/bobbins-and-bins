@@ -1,0 +1,13 @@
+.page-layout__inner {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-layout__inner--wide {
+  max-width: 900px;
+}
+
+.page-layout__inner--narrow {
+  max-width: 560px;
+}

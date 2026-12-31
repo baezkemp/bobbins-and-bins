@@ -7,7 +7,6 @@
 }
 
 .category-setup-card {
-  width: min(100%, 480px);
   padding: 34px 38px 30px;
   border-radius: 22px;
   background: var(--white);

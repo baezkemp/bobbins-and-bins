@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode'
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import '../styles/BarcodeScanner.css'
 
@@ -137,122 +138,120 @@ function BarcodeScanner({
   }
 
   return (
-    <main className="barcode-scanner-page">
-      <div className="barcode-scanner-shell">
-        <Header onBack={onBack} onSettings={onSettings} />
+    <PageLayout className="barcode-scanner-page" width="wide">
+      <Header onBack={onBack} onSettings={onSettings} />
 
-        <section className="barcode-scanner-heading">
-          <p className="barcode-scanner-eyebrow">Grow your stash</p>
-          <h1>Scan a barcode</h1>
+      <section className="barcode-scanner-heading">
+        <p className="barcode-scanner-eyebrow">Grow your stash</p>
+        <h1>Scan a barcode</h1>
+        <p>
+          Hold the product barcode in front of your camera. We’ll use it to help
+          identify your supply.
+        </p>
+      </section>
+
+      <section className="barcode-scanner-card">
+        <div className="barcode-scanner-instruction">
+          <span className="barcode-scanner-camera-icon" aria-hidden="true">
+            ▣
+          </span>
+          <h2>
+            {cameraStatus === 'scanned'
+              ? 'Barcode captured!'
+              : 'Line up the barcode'}
+          </h2>
           <p>
-            Hold the product barcode in front of your camera. We’ll use it to
-            help identify your supply.
+            {cameraStatus === 'starting'
+              ? 'Opening your camera...'
+              : cameraStatus === 'scanning'
+                ? 'Keep the barcode inside the scanning area.'
+                : cameraStatus === 'scanned'
+                  ? 'We’ve captured the barcode.'
+                  : 'The camera is unavailable right now.'}
           </p>
-        </section>
+        </div>
 
-        <section className="barcode-scanner-card">
-          <div className="barcode-scanner-instruction">
-            <span className="barcode-scanner-camera-icon" aria-hidden="true">
-              ▣
-            </span>
-            <h2>
-              {cameraStatus === 'scanned'
-                ? 'Barcode captured!'
-                : 'Line up the barcode'}
-            </h2>
-            <p>
-              {cameraStatus === 'starting'
-                ? 'Opening your camera...'
-                : cameraStatus === 'scanning'
-                  ? 'Keep the barcode inside the scanning area.'
-                  : cameraStatus === 'scanned'
-                    ? 'We’ve captured the barcode.'
-                    : 'The camera is unavailable right now.'}
-            </p>
+        <div className="barcode-reader-frame">
+          <div id="barcode-reader" />
+        </div>
+
+        {cameraError && (
+          <p className="barcode-scanner-error" role="alert">
+            {cameraError}
+          </p>
+        )}
+
+        {scannedBarcode && (
+          <div className="barcode-scanner-result" role="status">
+            <span>Barcode</span>
+            <strong>{scannedBarcode}</strong>
           </div>
+        )}
 
-          <div className="barcode-reader-frame">
-            <div id="barcode-reader" />
-          </div>
-
-          {cameraError && (
-            <p className="barcode-scanner-error" role="alert">
-              {cameraError}
-            </p>
-          )}
-
-          {scannedBarcode && (
-            <div className="barcode-scanner-result" role="status">
-              <span>Barcode</span>
-              <strong>{scannedBarcode}</strong>
-            </div>
-          )}
-
-          <div className="barcode-scanner-actions">
-            {cameraStatus === 'scanned' ? (
-              <>
-                <button
-                  className="button button-primary"
-                  type="button"
-                  onClick={handleContinue}
-                >
-                  Continue with Barcode
-                </button>
-                <button
-                  className="button button-secondary"
-                  type="button"
-                  onClick={handleRetry}
-                >
-                  Try Scanning Again
-                </button>
-              </>
-            ) : (
+        <div className="barcode-scanner-actions">
+          {cameraStatus === 'scanned' ? (
+            <>
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={handleContinue}
+              >
+                Continue with Barcode
+              </button>
               <button
                 className="button button-secondary"
                 type="button"
                 onClick={handleRetry}
-                disabled={cameraStatus === 'starting'}
               >
                 Try Scanning Again
               </button>
-            )}
-          </div>
-        </section>
+            </>
+          ) : (
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={handleRetry}
+              disabled={cameraStatus === 'starting'}
+            >
+              Try Scanning Again
+            </button>
+          )}
+        </div>
+      </section>
 
-        <section className="barcode-manual-section">
-          <h2>Having trouble scanning?</h2>
-          <p>You can enter the barcode yourself or add the product manually.</p>
+      <section className="barcode-manual-section">
+        <h2>Having trouble scanning?</h2>
+        <p>You can enter the barcode yourself or add the product manually.</p>
 
-          <label htmlFor="manual-barcode">Enter barcode manually</label>
-          <input
-            id="manual-barcode"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            value={manualBarcode}
-            onChange={(event) => setManualBarcode(event.target.value)}
-            placeholder="Type the numbers under the barcode"
-          />
+        <label htmlFor="manual-barcode">Enter barcode manually</label>
+        <input
+          id="manual-barcode"
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={manualBarcode}
+          onChange={(event) => setManualBarcode(event.target.value)}
+          placeholder="Type the numbers under the barcode"
+        />
 
-          <button
-            className="button button-secondary"
-            type="button"
-            onClick={handleContinue}
-            disabled={!manualBarcode.trim()}
-          >
-            Continue with Barcode
-          </button>
+        <button
+          className="button button-secondary"
+          type="button"
+          onClick={handleContinue}
+          disabled={!manualBarcode.trim()}
+        >
+          Continue with Barcode
+        </button>
 
-          <button
-            className="barcode-manual-link"
-            type="button"
-            onClick={() => onManualEntry('')}
-          >
-            Enter Product Manually
-          </button>
-        </section>
-      </div>
-    </main>
+        <button
+          className="barcode-manual-link"
+          type="button"
+          onClick={() => onManualEntry('')}
+        >
+          Enter Product Manually
+        </button>
+      </section>
+    </PageLayout>
   )
 }
 

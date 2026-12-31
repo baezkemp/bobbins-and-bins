@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PageLayout from '../components/layout/PageLayout'
 import '../styles/CategorySetup.css'
 
 const categories = [
@@ -41,7 +42,7 @@ export default function CategorySetup({
   }
 
   return (
-    <main className="category-setup-page">
+    <PageLayout className="category-setup-page" width="narrow">
       <section className="category-setup-card">
         <header className="category-setup-brand">
           <div className="brand-mark" aria-hidden="true">
@@ -114,6 +115,6 @@ export default function CategorySetup({
           </button>
         </div>
       </section>
-    </main>
+    </PageLayout>
   )
 }

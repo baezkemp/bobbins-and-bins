@@ -5,11 +5,6 @@
   color: var(--charcoal, #51483f);
 }
 
-.add-supply-shell {
-  width: min(100%, 760px);
-  margin: 0 auto;
-}
-
 .add-supply-header {
   display: flex;
   align-items: center;

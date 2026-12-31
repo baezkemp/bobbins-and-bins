@@ -4,11 +4,6 @@
   background: var(--cream);
 }
 
-.settings-shell {
-  width: min(100%, 900px);
-  margin: 0 auto;
-}
-
 .settings-heading {
   margin-bottom: 25px;
 }

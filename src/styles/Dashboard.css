@@ -6,11 +6,6 @@
   background: var(--cream);
 }
 
-.dashboard-shell {
-  width: min(100%, 1080px);
-  margin: 0 auto;
-}
-
 .dashboard-header {
   display: flex;
   align-items: center;

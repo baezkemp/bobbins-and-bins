@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../services/supabase'
+import PageLayout from '../components/layout/PageLayout'
 import BottomNav from '../components/layout/BottomNav'
 import Header from '../components/layout/Header'
 import LoadingState from '../components/shared/LoadingState'
@@ -186,149 +187,145 @@ function FindInMyStash({
   }
 
   return (
-    <main className="find-page">
-      <div className="find-shell">
-        <Header onBack={onBack} backLabel="Home" onSettings={onSettings} />
-        {notice && (
-          <p className="dashboard-notice" role="status" aria-live="polite">
-            {notice}
-          </p>
-        )}
+    <PageLayout className="find-page" width="wide">
+      <Header onBack={onBack} backLabel="Home" onSettings={onSettings} />
+      {notice && (
+        <p className="dashboard-notice" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
 
-        <section className="find-heading">
-          <p className="find-eyebrow">A quick stash check</p>
-          <h1>Find in My Stash</h1>
-          <p>Search your supplies.</p>
-        </section>
+      <section className="find-heading">
+        <p className="find-eyebrow">A quick stash check</p>
+        <h1>Find in My Stash</h1>
+        <p>Search your supplies.</p>
+      </section>
 
-        <form className="find-form" onSubmit={handleFind}>
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Search brand, product, color, dye lot or barcode..."
-            ariaLabel="Search your stash"
-          />
+      <form className="find-form" onSubmit={handleFind}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search brand, product, color, dye lot or barcode..."
+          ariaLabel="Search your stash"
+        />
 
-          <label className="find-category">
-            <span>Category</span>
-            <select
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              <option value="">All categories</option>
-              {categories.map((item) => (
-                <option value={item.value} key={item.value}>
-                  {enabledCategories.includes(item.value)
-                    ? item.label
-                    : `${item.label} (Hidden)`}
-                </option>
-              ))}
-            </select>
-          </label>
+        <label className="find-category">
+          <span>Category</span>
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((item) => (
+              <option value={item.value} key={item.value}>
+                {enabledCategories.includes(item.value)
+                  ? item.label
+                  : `${item.label} (Hidden)`}
+              </option>
+            ))}
+          </select>
+        </label>
 
-          <p className="find-category-help">
-            Hidden categories are still searchable here, even though they don't
-            appear in My Stash.
-          </p>
+        <p className="find-category-help">
+          Hidden categories are still searchable here, even though they don't
+          appear in My Stash.
+        </p>
 
-          <button className="find-submit-button" type="submit">
-            Find It!
+        <button className="find-submit-button" type="submit">
+          Find It!
+        </button>
+      </form>
+
+      {isLoading ? (
+        <LoadingState
+          message="Getting your supplies ready..."
+          className="find-state"
+          spinnerClassName="find-spinner"
+        />
+      ) : errorMessage ? (
+        <div className="find-state find-error" role="alert">
+          <h2>We couldn't search your stash.</h2>
+          <p>{errorMessage}</p>
+          <button
+            className="find-secondary-button"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Try again
           </button>
-        </form>
-
-        {isLoading ? (
-          <LoadingState
-            message="Getting your supplies ready..."
-            className="find-state"
-            spinnerClassName="find-spinner"
-          />
-        ) : errorMessage ? (
-          <div className="find-state find-error" role="alert">
-            <h2>We couldn't search your stash.</h2>
-            <p>{errorMessage}</p>
-            <button
-              className="find-secondary-button"
-              type="button"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </button>
+        </div>
+      ) : hasSearched && results.length === 0 ? (
+        <section className="find-empty-state">
+          <div className="find-empty-basket" aria-hidden="true">
+            🧺
           </div>
-        ) : hasSearched && results.length === 0 ? (
-          <section className="find-empty-state">
-            <div className="find-empty-basket" aria-hidden="true">
-              🧺
-            </div>
-            <h2>No supplies found</h2>
-            <p>
-              We couldn't find anything matching your search. Your supplies are
-              still safely in your stash.
-            </p>
-            <button
-              className="find-secondary-button"
-              type="button"
-              onClick={clearSearch}
-            >
-              Clear Search &amp; Filters
-            </button>
-            <p className="find-try-again">
-              Try another search or check a different category.
-            </p>
-          </section>
-        ) : hasSearched ? (
-          <section className="find-results" aria-label="Search results">
-            <div className="find-results-heading">
-              <h2>Here's what you have</h2>
-              <span>
-                {results.length} {results.length === 1 ? 'match' : 'matches'}
-              </span>
-            </div>
+          <h2>No supplies found</h2>
+          <p>
+            We couldn't find anything matching your search. Your supplies are
+            still safely in your stash.
+          </p>
+          <button
+            className="find-secondary-button"
+            type="button"
+            onClick={clearSearch}
+          >
+            Clear Search &amp; Filters
+          </button>
+          <p className="find-try-again">
+            Try another search or check a different category.
+          </p>
+        </section>
+      ) : hasSearched ? (
+        <section className="find-results" aria-label="Search results">
+          <div className="find-results-heading">
+            <h2>Here's what you have</h2>
+            <span>
+              {results.length} {results.length === 1 ? 'match' : 'matches'}
+            </span>
+          </div>
 
-            <div className="stash-entry-list stash-layout-simple_list">
-              {results.map((entry) => (
-                <article className="stash-row stash-row-simple" key={entry.id}>
-                  <div className="stash-simple-topline">
-                    <p className="stash-entry-category">
-                      {categories.find((item) => item.value === entry.category)
-                        ?.label ?? entry.category}
-                    </p>
-                  </div>
+          <div className="stash-entry-list stash-layout-simple_list">
+            {results.map((entry) => (
+              <article className="stash-row stash-row-simple" key={entry.id}>
+                <div className="stash-simple-topline">
+                  <p className="stash-entry-category">
+                    {categories.find((item) => item.value === entry.category)
+                      ?.label ?? entry.category}
+                  </p>
+                </div>
 
-                  <button
-                    className="stash-simple-details stash-entry-open"
-                    type="button"
-                    onClick={() => onViewSupply(entry.id)}
-                    aria-label={`View details for ${entry.product_name}`}
-                  >
-                    <span className="stash-simple-product">
-                      <span className="stash-simple-product-name">
-                        {entry.product_name}
-                      </span>
-
-                      {entry.brand && (
-                        <span className="stash-simple-brand">
-                          {entry.brand}
-                        </span>
-                      )}
+                <button
+                  className="stash-simple-details stash-entry-open"
+                  type="button"
+                  onClick={() => onViewSupply(entry.id)}
+                  aria-label={`View details for ${entry.product_name}`}
+                >
+                  <span className="stash-simple-product">
+                    <span className="stash-simple-product-name">
+                      {entry.product_name}
                     </span>
 
-                    <span className="stash-simple-color">{entry.color}</span>
+                    {entry.brand && (
+                      <span className="stash-simple-brand">{entry.brand}</span>
+                    )}
+                  </span>
 
-                    <span className="stash-simple-quantity">
-                      {quantityLabel(entry)}
-                    </span>
-                  </button>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <section className="find-prompt">
-            <span aria-hidden="true">⌕</span>
-            <p>Search your stash to find a supply.</p>
-          </section>
-        )}
-      </div>
+                  <span className="stash-simple-color">{entry.color}</span>
+
+                  <span className="stash-simple-quantity">
+                    {quantityLabel(entry)}
+                  </span>
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="find-prompt">
+          <span aria-hidden="true">⌕</span>
+          <p>Search your stash to find a supply.</p>
+        </section>
+      )}
 
       <BottomNav
         activePage="find"
@@ -337,7 +334,7 @@ function FindInMyStash({
         onAdd={onAddSupply}
         onFind={() => {}}
       />
-    </main>
+    </PageLayout>
   )
 }
 

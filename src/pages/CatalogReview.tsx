@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
+import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import '../styles/CatalogReview.css'
 
@@ -251,159 +252,154 @@ function CatalogReview({ onBack, onSettings }: CatalogReviewProps) {
   }
 
   return (
-    <main className="catalog-review-page">
-      <div className="catalog-review-shell">
-        <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
+    <PageLayout className="catalog-review-page" width="wide">
+      <Header onBack={onBack} backLabel="Back" onSettings={onSettings} />
 
-        <section className="catalog-review-content">
-          <p className="eyebrow">Administration</p>
-          <h1>Shared Catalog Review</h1>
-          <p className="catalog-review-intro">
-            Review product information submitted by Bobbins &amp; Bins users.
-            Approved products become available in the shared catalog.
+      <section className="catalog-review-content">
+        <p className="eyebrow">Administration</p>
+        <h1>Shared Catalog Review</h1>
+        <p className="catalog-review-intro">
+          Review product information submitted by Bobbins &amp; Bins users.
+          Approved products become available in the shared catalog.
+        </p>
+
+        {successMessage && (
+          <p className="catalog-review-success" role="status">
+            {successMessage}
           </p>
+        )}
 
-          {successMessage && (
-            <p className="catalog-review-success" role="status">
-              {successMessage}
-            </p>
-          )}
+        {actionError && (
+          <p className="catalog-review-error" role="alert">
+            {actionError}
+          </p>
+        )}
 
-          {actionError && (
-            <p className="catalog-review-error" role="alert">
-              {actionError}
-            </p>
-          )}
+        {isLoading && <p role="status">Loading pending submissions...</p>}
 
-          {isLoading && <p role="status">Loading pending submissions...</p>}
+        {!isLoading && loadingError && (
+          <div className="catalog-review-empty">
+            <p role="alert">{loadingError}</p>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={() => void refreshSubmissions()}
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
-          {!isLoading && loadingError && (
-            <div className="catalog-review-empty">
-              <p role="alert">{loadingError}</p>
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => void refreshSubmissions()}
-              >
-                Try Again
-              </button>
+        {!isLoading && !loadingError && submissions.length === 0 && (
+          <div className="catalog-review-empty">
+            <h2>You're all caught up!</h2>
+            <p>There are no pending catalog submissions to review.</p>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={() => void refreshSubmissions()}
+            >
+              Refresh
+            </button>
+          </div>
+        )}
+
+        {!isLoading && submissions.length > 0 && (
+          <>
+            <div className="catalog-review-list-heading">
+              <h2>Pending submissions</h2>
+              <span>
+                {submissions.length}{' '}
+                {submissions.length === 1 ? 'submission' : 'submissions'}
+              </span>
             </div>
-          )}
 
-          {!isLoading && !loadingError && submissions.length === 0 && (
-            <div className="catalog-review-empty">
-              <h2>You're all caught up!</h2>
-              <p>There are no pending catalog submissions to review.</p>
-              <button
-                className="button button-secondary"
-                type="button"
-                onClick={() => void refreshSubmissions()}
-              >
-                Refresh
-              </button>
-            </div>
-          )}
+            <div className="catalog-review-list">
+              {submissions.map((submission) => {
+                const data = submission.submitted_data
+                const isReviewing = reviewingId === submission.id
 
-          {!isLoading && submissions.length > 0 && (
-            <>
-              <div className="catalog-review-list-heading">
-                <h2>Pending submissions</h2>
-                <span>
-                  {submissions.length}{' '}
-                  {submissions.length === 1 ? 'submission' : 'submissions'}
-                </span>
-              </div>
+                return (
+                  <article className="catalog-review-card" key={submission.id}>
+                    <div className="catalog-review-card-heading">
+                      <div>
+                        <p className="catalog-review-category">
+                          {categoryLabels[data.category ?? ''] ??
+                            data.category ??
+                            'Product'}
+                        </p>
+                        <h2>{data.product_name || 'Unnamed product'}</h2>
+                        <p className="catalog-review-brand">
+                          {data.brand || 'Brand not provided'}
+                        </p>
+                      </div>
+                      <span className="catalog-review-status">Pending</span>
+                    </div>
 
-              <div className="catalog-review-list">
-                {submissions.map((submission) => {
-                  const data = submission.submitted_data
-                  const isReviewing = reviewingId === submission.id
-
-                  return (
-                    <article
-                      className="catalog-review-card"
-                      key={submission.id}
-                    >
-                      <div className="catalog-review-card-heading">
-                        <div>
-                          <p className="catalog-review-category">
-                            {categoryLabels[data.category ?? ''] ??
-                              data.category ??
-                              'Product'}
-                          </p>
-                          <h2>{data.product_name || 'Unnamed product'}</h2>
-                          <p className="catalog-review-brand">
-                            {data.brand || 'Brand not provided'}
-                          </p>
+                    <dl className="catalog-review-details">
+                      {renderProductDetails(data).map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
                         </div>
-                        <span className="catalog-review-status">Pending</span>
-                      </div>
+                      ))}
+                    </dl>
 
-                      <dl className="catalog-review-details">
-                        {renderProductDetails(data).map(([label, value]) => (
-                          <div key={label}>
-                            <dt>{label}</dt>
-                            <dd>{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                    <p className="catalog-review-submitted">
+                      Submitted{' '}
+                      {new Date(submission.created_at).toLocaleString()}
+                    </p>
 
-                      <p className="catalog-review-submitted">
-                        Submitted{' '}
-                        {new Date(submission.created_at).toLocaleString()}
-                      </p>
+                    <label
+                      className="catalog-review-notes-label"
+                      htmlFor={`review-notes-${submission.id}`}
+                    >
+                      Review notes (optional)
+                    </label>
+                    <textarea
+                      id={`review-notes-${submission.id}`}
+                      value={reviewNotes[submission.id] ?? ''}
+                      onChange={(event) =>
+                        setReviewNotes((current) => ({
+                          ...current,
+                          [submission.id]: event.target.value,
+                        }))
+                      }
+                      placeholder="Add a note about this decision..."
+                      rows={2}
+                      disabled={isReviewing}
+                    />
 
-                      <label
-                        className="catalog-review-notes-label"
-                        htmlFor={`review-notes-${submission.id}`}
-                      >
-                        Review notes (optional)
-                      </label>
-                      <textarea
-                        id={`review-notes-${submission.id}`}
-                        value={reviewNotes[submission.id] ?? ''}
-                        onChange={(event) =>
-                          setReviewNotes((current) => ({
-                            ...current,
-                            [submission.id]: event.target.value,
-                          }))
+                    <div className="catalog-review-actions">
+                      <button
+                        className="button button-primary"
+                        type="button"
+                        disabled={reviewingId !== null}
+                        onClick={() =>
+                          void reviewSubmission(submission.id, 'approved')
                         }
-                        placeholder="Add a note about this decision..."
-                        rows={2}
-                        disabled={isReviewing}
-                      />
-
-                      <div className="catalog-review-actions">
-                        <button
-                          className="button button-primary"
-                          type="button"
-                          disabled={reviewingId !== null}
-                          onClick={() =>
-                            void reviewSubmission(submission.id, 'approved')
-                          }
-                        >
-                          {isReviewing ? 'Processing...' : 'Approve'}
-                        </button>
-                        <button
-                          className="button button-secondary"
-                          type="button"
-                          disabled={reviewingId !== null}
-                          onClick={() =>
-                            void reviewSubmission(submission.id, 'rejected')
-                          }
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            </>
-          )}
-        </section>
-      </div>
-    </main>
+                      >
+                        {isReviewing ? 'Processing...' : 'Approve'}
+                      </button>
+                      <button
+                        className="button button-secondary"
+                        type="button"
+                        disabled={reviewingId !== null}
+                        onClick={() =>
+                          void reviewSubmission(submission.id, 'rejected')
+                        }
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </>
+        )}
+      </section>
+    </PageLayout>
   )
 }
 

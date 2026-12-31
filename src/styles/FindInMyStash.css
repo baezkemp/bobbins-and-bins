@@ -5,11 +5,6 @@
   color: var(--charcoal);
 }
 
-.find-shell {
-  width: min(100%, 850px);
-  margin: 0 auto;
-}
-
 .find-header {
   display: flex;
   align-items: center;
