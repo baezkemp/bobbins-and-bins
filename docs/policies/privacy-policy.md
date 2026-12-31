@@ -158,9 +158,11 @@ You may choose what information to enter into your personal inventory.
 
 You are not required to submit product information or photographs to the shared catalog to use ordinary inventory features.
 
-If you have contributed a photograph to the shared catalog and would like it removed, you may submit a request through the Bobbins & Bins Contact Us page.
+If you have contributed a photograph to the shared catalog and would like it removed, you may submit a request through our [Contact Us page](/contact).
 
-You may also use the Contact Us page to ask questions about your information, request assistance with account deletion, or raise a privacy concern.
+You may also use the [Contact Us page](/contact) to ask questions about your information, request assistance with account deletion, or raise a privacy concern.
+
+You can reach our support team directly at [support@bobbinsandbins.com](mailto:support@bobbinsandbins.com).
 
 Additional privacy rights may apply depending on where you live. Requests will be handled in accordance with applicable law.
 
@@ -180,12 +182,13 @@ The updated policy will be made available through Bobbins & Bins. Where required
 
 ## 14. Contact
 
-For questions, privacy requests, or requests to remove a shared catalog photograph, contact us through the Bobbins & Bins Contact Us page.
+For questions, privacy requests, or requests to remove a shared catalog photograph, you can contact us through our [Contact Us page](/contact) or email us directly.
+
+**Email:** [support@bobbinsandbins.com](mailto:support@bobbinsandbins.com)
 
 **Operator:**  
 Random Stringz & Things LLC  
-Missouri, United States  
-**Contact:** [Insert dedicated business contact email or Contact Us URL]
+Missouri, United States
 
 ---
 

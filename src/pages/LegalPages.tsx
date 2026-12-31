@@ -12,6 +12,47 @@ type LegalPageProps = {
   content: string
 }
 
+const contactMarkdown = `# Contact Us
+
+Have a question, need help with your inventory, or want to report a problem? We're happy to hear from you.
+
+## Email Support
+
+The best way to reach the Bobbins & Bins support team is by email:
+
+**[support@bobbinsandbins.com](mailto:support@bobbinsandbins.com)**
+
+You can contact us about:
+
+- Questions about using Bobbins & Bins
+- Technical issues, errors, or unexpected behavior
+- Barcode lookups and shared catalog information
+- Account or sign-in assistance
+- Privacy questions or requests involving your account information
+- Suggestions or feedback
+
+## When You Contact Us
+
+Please include a description of what happened and any details that might help us understand the issue.
+
+If you're reporting a technical problem, it can be helpful to include:
+- What you were trying to do
+- What happened instead
+- The page or feature where you encountered the problem
+- The type of device or browser you're using
+
+**Please don't email your password or other sensitive account information.**
+
+## Other Information
+
+You can learn more about Bobbins & Bins on our [About page](/about), or review our [Privacy Policy](/privacy) and [Terms of Service](/terms).
+
+---
+
+**Bobbins & Bins**  
+_For every skein, spool & stitch._
+`
+
 const returnLabels: Record<string, string> = {
   '/settings': 'Back to Settings',
   '/sign-in': 'Back to Sign In',
@@ -44,6 +85,9 @@ function LegalPage({ content }: LegalPageProps) {
             <NavLink to="/about" state={{ returnTo }}>
               About
             </NavLink>
+            <NavLink to="/contact" state={{ returnTo }}>
+              Contact
+            </NavLink>
             <NavLink to="/privacy" state={{ returnTo }}>
               Privacy
             </NavLink>
@@ -70,6 +114,10 @@ function LegalPage({ content }: LegalPageProps) {
 
 export function AboutPage() {
   return <LegalPage content={aboutMarkdown} />
+}
+
+export function ContactPage() {
+  return <LegalPage content={contactMarkdown} />
 }
 
 export function PrivacyPolicyPage() {

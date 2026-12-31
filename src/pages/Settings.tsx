@@ -457,6 +457,12 @@ export default function Settings({
                   ›
                 </span>
               </Link>
+              <Link to="/contact" state={{ returnTo: '/settings' }}>
+                <span>Contact Us</span>
+                <span className="settings-about-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
               <Link to="/privacy" state={{ returnTo: '/settings' }}>
                 <span>Privacy Policy</span>
                 <span className="settings-about-arrow" aria-hidden="true">

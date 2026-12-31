@@ -8,7 +8,12 @@ import {
 } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './services/supabase'
-import { AboutPage, PrivacyPolicyPage, TermsPage } from './pages/LegalPages'
+import {
+  AboutPage,
+  ContactPage,
+  PrivacyPolicyPage,
+  TermsPage,
+} from './pages/LegalPages'
 import Welcome from './pages/Welcome'
 import SignIn from './pages/SignIn'
 import CreateAccount from './pages/CreateAccount'
@@ -57,9 +62,12 @@ function AppRoutes() {
     window.scrollTo(0, 0)
   }, [location.pathname, location.search])
 
-  const isPublicInfoPage = ['/about', '/privacy', '/terms'].includes(
-    location.pathname,
-  )
+  const isPublicInfoPage = [
+    '/about',
+    '/contact',
+    '/privacy',
+    '/terms',
+  ].includes(location.pathname)
   const authRedirectUrl = new URL(
     import.meta.env.BASE_URL,
     window.location.origin,
@@ -611,6 +619,7 @@ function AppRoutes() {
       />
 
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="/terms" element={<TermsPage />} />
 
