@@ -1,6 +1,10 @@
 import PageLayout from '../components/layout/PageLayout'
 import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
+import myStashImage from '../assets/my-stash.png'
+import growMyStashImage from '../assets/grow-my-stash.png'
+import scanToMyStashImage from '../assets/scan-to-my-stash.png'
+import findMyStashImage from '../assets/find-my-stash.png'
 import '../styles/Dashboard.css'
 
 interface DashboardProps {
@@ -79,30 +83,35 @@ function Dashboard({
 }: DashboardProps) {
   const dashboardActions: {
     icon: DashboardIconName
+    image: string
     title: string
     subtitle: string
     color: string
   }[] = [
     {
       icon: 'stash',
+      image: myStashImage,
       title: 'My Stash',
       subtitle: 'Explore your collection',
       color: 'sage',
     },
     {
       icon: 'grow',
+      image: growMyStashImage,
       title: 'Grow My Stash',
       subtitle: 'Add something new',
       color: 'honey',
     },
     {
       icon: 'scan',
+      image: scanToMyStashImage,
       title: 'Scan to My Stash',
       subtitle: 'Identify a product',
       color: 'terracotta',
     },
     {
       icon: 'find',
+      image: findMyStashImage,
       title: 'Find in My Stash',
       subtitle: 'Do you already have it?',
       color: 'warm-gray',
@@ -152,6 +161,12 @@ function Dashboard({
             <span className="dashboard-card-description">
               {action.subtitle}
             </span>
+            <img
+              className="dashboard-card-image"
+              src={action.image}
+              alt=""
+              aria-hidden="true"
+            />
           </button>
         ))}
       </section>
