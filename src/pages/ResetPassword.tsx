@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import PageLayout from '../components/layout/PageLayout'
+import Header from '../components/layout/Header'
 import '../styles/ResetPassword.css'
 
 interface ResetPasswordProps {
@@ -63,7 +64,7 @@ function ResetPassword({
   return (
     <PageLayout className="auth-page" width="narrow">
       <section className="auth-card reset-password-card">
-        <header className="auth-brand">
+        {/*<header className="auth-brand">
           <div className="brand-mark brand-mark-small" aria-hidden="true">
             <span />
             <span />
@@ -71,7 +72,9 @@ function ResetPassword({
           </div>
           <p className="brand-name">Bobbins &amp; Bins</p>
           <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
-        </header>
+        </header>*/}
+
+        <Header />
 
         {isComplete ? (
           <div className="auth-copy reset-password-copy">

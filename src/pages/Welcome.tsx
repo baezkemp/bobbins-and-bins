@@ -1,4 +1,6 @@
 import PageLayout from '../components/layout/PageLayout'
+import Header from '../components/layout/Header'
+import WelcomeImage from '../assets/welcome-illustration.png'
 import '../styles/Welcome.css'
 
 type WelcomeProps = {
@@ -6,7 +8,7 @@ type WelcomeProps = {
   onCreateAccount: () => void
 }
 
-function CraftIllustration() {
+/*function CraftIllustration() {
   return (
     <svg
       className="craft-illustration"
@@ -185,16 +187,17 @@ function Brand() {
       </div>
     </header>
   )
-}
+}*/
 
 export default function Welcome({ onSignIn, onCreateAccount }: WelcomeProps) {
   return (
     <PageLayout className="welcome-page" width="narrow">
-      <Brand />
-
+      {/*<Brand />*/}
+      <Header />
       <section className="welcome-card" aria-labelledby="welcome-heading">
         <div className="artwork-wrap">
-          <CraftIllustration />
+          {/*<CraftIllustration />*/}
+          <img src={WelcomeImage} alt="Bobbins & Bins" width={390} />
         </div>
 
         <div className="welcome-copy">

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import logo from '../../assets/brand-logo.png'
 import './Header.css'
 
 interface HeaderProps {
@@ -41,7 +42,8 @@ function Header({
         to={brandTo}
         aria-label="Bobbins & Bins home"
       >
-        <div className="brand-mark" aria-hidden="true">
+        <img src={logo} alt="Bobbins & Bins" className="app-header-logo" />
+        {/*<div className="brand-mark" aria-hidden="true">
           <span />
           <span />
           <span />
@@ -50,7 +52,7 @@ function Header({
         <div>
           <p className="brand-name">Bobbins &amp; Bins</p>
           <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
-        </div>
+        </div>*/}
       </Link>
 
       {rightContent ??

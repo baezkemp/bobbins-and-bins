@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import PageLayout from '../components/layout/PageLayout'
+import Header from '../components/layout/Header'
 import '../styles/SignIn.css'
 
 interface SignInProps {
@@ -17,7 +18,7 @@ interface SignInProps {
   onCreateAccount: () => void
 }
 
-function AuthBrand() {
+/*function AuthBrand() {
   return (
     <header className="auth-brand">
       <div className="brand-mark brand-mark-small" aria-hidden="true">
@@ -29,7 +30,7 @@ function AuthBrand() {
       <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
     </header>
   )
-}
+}*/
 
 function SignIn({
   email,
@@ -53,7 +54,8 @@ function SignIn({
       </button>
 
       <section className="auth-card" aria-labelledby="auth-heading">
-        <AuthBrand />
+        {/*<AuthBrand />*/}
+        <Header />
 
         <div className="auth-copy">
           <h1 id="auth-heading">Welcome back</h1>

@@ -1,4 +1,5 @@
 import PageLayout from '../components/layout/PageLayout'
+import Header from '../components/layout/Header'
 import '../styles/CheckEmail.css'
 
 interface CheckEmailProps {
@@ -23,7 +24,7 @@ function CheckEmail({
       </button>
 
       <section className="auth-card" aria-labelledby="auth-heading">
-        <header className="auth-brand">
+        {/*<header className="auth-brand">
           <div className="brand-mark brand-mark-small" aria-hidden="true">
             <span />
             <span />
@@ -31,7 +32,8 @@ function CheckEmail({
           </div>
           <p className="brand-name">Bobbins &amp; Bins</p>
           <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
-        </header>
+        </header>*/}
+        <Header />
 
         <div className="auth-copy">
           <h1 id="auth-heading">Check your inbox</h1>

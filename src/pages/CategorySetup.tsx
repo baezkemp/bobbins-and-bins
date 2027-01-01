@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PageLayout from '../components/layout/PageLayout'
+import Header from '../components/layout/Header'
 import '../styles/CategorySetup.css'
 
 const categories = [
@@ -44,7 +45,7 @@ export default function CategorySetup({
   return (
     <PageLayout className="category-setup-page" width="narrow">
       <section className="category-setup-card">
-        <header className="category-setup-brand">
+        {/*<header className="category-setup-brand">
           <div className="brand-mark" aria-hidden="true">
             <span />
             <span />
@@ -52,7 +53,8 @@ export default function CategorySetup({
           </div>
           <p className="brand-name">Bobbins &amp; Bins</p>
           <p className="brand-tagline">For every skein, spool &amp; stitch.</p>
-        </header>
+        </header>*/}
+        <Header />
 
         <div className="category-setup-copy">
           <p className="eyebrow">Let's get your stash organized</p>

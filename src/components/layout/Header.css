@@ -5,6 +5,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
+  margin-top: 28px;
   margin-bottom: 28px;
 }
 
@@ -49,7 +50,11 @@
   text-align: left;
   text-decoration: none;
 }
+.app-header-logo {
+  height: 94px;
+}
 
+/*
 .app-header-brand .brand-name,
 .app-header-brand .brand-tagline {
   margin: 0;
@@ -66,6 +71,7 @@
   color: var(--muted);
   font-size: 0.68rem;
 }
+*/
 
 .app-header-brand:hover .brand-name {
   color: var(--terracotta);
@@ -74,6 +80,7 @@
 @media (max-width: 600px) {
   .app-header {
     min-height: 42px;
+    margin-top: 24px;
     margin-bottom: 20px;
   }
 
@@ -84,6 +91,9 @@
 
   .app-header-brand {
     gap: 7px;
+  }
+  .app-header-logo {
+    height: 48px;
   }
 
   .app-header-brand .brand-name {
